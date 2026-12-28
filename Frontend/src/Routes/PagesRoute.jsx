@@ -1,120 +1,121 @@
 // src/Routes/PagesRoute.jsx
-import React from 'react';
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 
 // 🌍 General Pages
 import Home from '../Pages/Home';
-import About from '../Pages/About';
-import Courses from '../Pages/Courses';
-import Contact from '../Pages/Contact';
-import Innovation from '../Pages/Inoovation';
-import Blog from '../Pages/Blog';
-import Learn from '../Pages/Learn';
-import Support from '../Pages/Support';
-import Notifications from '../Pages/Notifications';
-import News from '../Pages/News';
-import JobAlert from '../Pages/JobAlert';
-import JobApplication from '../Pages/JobApplication';
-import CourseDetail from '../Pages/CourseDetails';
-import CourseModules from '../Pages/CourseModule';
-import CourseTextContent from '../Pages/CourseTextContent';
-import BlogDetails from '../Pages/BlogDetails';
-import InnovationDetail from '../Pages/InnovationDetail';
-import EnrollmentForm from '../Pages/EnrollmentForm';
-import Certificates from '../Pages/Certificates';
-import Invoice from '../Pages/Invoice';
-import Exam from '../Pages/Exam';
-import Settings from '../Pages/Settings';
-import Login from '../Pages/Login';
-import TutorLogin from '../Pages/TutorLogin';
-import AdminLogin from '../Pages/AdminLogin';
-import ResetPassword from '../Pages/ResetPassword';
-import CertificateVerify from '../Pages/CertificateVerify';
+const About = lazy(() => import('../Pages/About'));
+const Courses = lazy(() => import('../Pages/Courses'));
+const Contact = lazy(() => import('../Pages/Contact'));
+const Innovation = lazy(() => import('../Pages/Inoovation'));
+const Blog = lazy(() => import('../Pages/Blog'));
+const Learn = lazy(() => import('../Pages/Learn'));
+const Support = lazy(() => import('../Pages/Support'));
+const Notifications = lazy(() => import('../Pages/Notifications'));
+const News = lazy(() => import('../Pages/News'));
+const JobAlert = lazy(() => import('../Pages/JobAlert'));
+const JobApplication = lazy(() => import('../Pages/JobApplication'));
+const CourseDetail = lazy(() => import('../Pages/CourseDetails'));
+const CourseModules = lazy(() => import('../Pages/CourseModule'));
+const CourseTextContent = lazy(() => import('../Pages/CourseTextContent'));
+const BlogDetails = lazy(() => import('../Pages/BlogDetails'));
+const InnovationDetail = lazy(() => import('../Pages/InnovationDetail'));
+const EnrollmentForm = lazy(() => import('../Pages/EnrollmentForm'));
+const Certificates = lazy(() => import('../Pages/Certificates'));
+const Invoice = lazy(() => import('../Pages/Invoice'));
+const Exam = lazy(() => import('../Pages/Exam'));
+const Settings = lazy(() => import('../Pages/Settings'));
+const Login = lazy(() => import('../Pages/Login'));
+const TutorLogin = lazy(() => import('../Pages/TutorLogin'));
+const AdminLogin = lazy(() => import('../Pages/AdminLogin'));
+const ResetPassword = lazy(() => import('../Pages/ResetPassword'));
+const CertificateVerify = lazy(() => import('../Pages/CertificateVerify'));
 
 // 🎓 Exam Guides
-import Polytechnic from '../ExamGuide/Polytechnic';
-import Engineering from '../ExamGuide/Engineering';
-import Degree from '../ExamGuide/Degree';
-import PG from '../ExamGuide/PG';
+const Polytechnic = lazy(() => import('../ExamGuide/Polytechnic'));
+const Engineering = lazy(() => import('../ExamGuide/Engineering'));
+const Degree = lazy(() => import('../ExamGuide/Degree'));
+const PG = lazy(() => import('../ExamGuide/PG'));
 
 // 🧑‍💼 Dashboards
-import UserDashboard from '../Dashboard/UserDashbord';
-import TutorDashboard from '../Dashboard/TutorDashbord';
-import AdminDashboard from '../Dashboard/AdminDashbord';
+const UserDashboard = lazy(() => import('../Dashboard/UserDashbord'));
+const TutorDashboard = lazy(() => import('../Dashboard/TutorDashbord'));
+const AdminDashboard = lazy(() => import('../Dashboard/AdminDashbord'));
 
 // ⚙️ Admin Management
-import AdminManageCourses from '../Dashboard/AdminManageCourse';
-import AdminManageUser from '../Dashboard/AdminManageUser';
-import AdminManageBlogs from '../Dashboard/AdminManageBlogs';
-import AdminManageTutor from '../Dashboard/AdminManageTutor';
-import AdminManageAdmin from '../Dashboard/AdminManageAdmin';
-import AdminManageEnrollments from '../Dashboard/AdminManageEnrollments';
-import AdminManageInnovation from '../Dashboard/AdminManageInnovation';
-import AdminManageCms from '../Dashboard/AdminManageCms';
-import AdminManageNotifications from '../Dashboard/AdminManageNotifications';
-import AdminAddJob from '../Dashboard/AdminAddJob';
-import AdminViewContact from '../Dashboard/AdminViewContact';
-import AdminViewApplications from '../Dashboard/AdminViewApplications';
-import AdminManageNews from "../Dashboard/AdminManageNews";
-import AdminManageRewards from '../Dashboard/AdminManageRewards';
-import AdminBorgCoins from '../Dashboard/AdminBorgCoins';
-import AdminManageExams from '../Dashboard/AdminManageExams';
-import AdminManageInvoices from '../Dashboard/AdminManageInvoices';
-import AdminSecurityDashboard from '../Dashboard/AdminSecurityDashboard';
-import AdminReferralTracking from '../Dashboard/AdminReferralTracking';
+const AdminManageCourses = lazy(() => import('../Dashboard/AdminManageCourse'));
+const AdminManageUser = lazy(() => import('../Dashboard/AdminManageUser'));
+const AdminManageBlogs = lazy(() => import('../Dashboard/AdminManageBlogs'));
+const AdminManageTutor = lazy(() => import('../Dashboard/AdminManageTutor'));
+const AdminManageAdmin = lazy(() => import('../Dashboard/AdminManageAdmin'));
+const AdminManageEnrollments = lazy(() => import('../Dashboard/AdminManageEnrollments'));
+const AdminManageInnovation = lazy(() => import('../Dashboard/AdminManageInnovation'));
+const AdminManageCms = lazy(() => import('../Dashboard/AdminManageCms'));
+const AdminManageNotifications = lazy(() => import('../Dashboard/AdminManageNotifications'));
+const AdminAddJob = lazy(() => import('../Dashboard/AdminAddJob'));
+const AdminViewContact = lazy(() => import('../Dashboard/AdminViewContact'));
+const AdminViewApplications = lazy(() => import('../Dashboard/AdminViewApplications'));
+const AdminManageNews = lazy(() => import('../Dashboard/AdminManageNews'));
+const AdminManageRewards = lazy(() => import('../Dashboard/AdminManageRewards'));
+const AdminBorgCoins = lazy(() => import('../Dashboard/AdminBorgCoins'));
+const AdminManageExams = lazy(() => import('../Dashboard/AdminManageExams'));
+const AdminManageInvoices = lazy(() => import('../Dashboard/AdminManageInvoices'));
+const AdminSecurityDashboard = lazy(() => import('../Dashboard/AdminSecurityDashboard'));
+const AdminReferralTracking = lazy(() => import('../Dashboard/AdminReferralTracking'));
 
 // 🧠 Tutor Management
-import TutorManageBlog from '../Dashboard/TutorManageBlog';
-import TutorManageCourse from '../Dashboard/TutorManageCourse';
-import TutorManageStudents from '../Dashboard/TutorManageStudents';
-import TutorManageLearn from '../Dashboard/TutorMangeLearn';
-import TutorRewards from '../Dashboard/TutorRewards';
-import TutorBorgCoins from '../Dashboard/TutorBorgCoins';
-import UserReferral from '../Dashboard/UserReferral';
-import TutorReferral from '../Dashboard/TutorReferral';
-import SalesRepDashboard from '../Dashboard/SalesRepDashboard';
-import AdminManageSalesReps from '../Dashboard/AdminManageSalesReps';
-import SalesExecutiveLogin from '../Pages/SalesExecutiveLogin';
-import SalesExecutiveRewards from '../Dashboard/SalesExecutiveRewards';
-import AdminManageSEWithdrawals from '../Dashboard/AdminManageSEWithdrawals';
-import SalesExecutiveReport from '../Dashboard/SalesExecutiveReport';
-import AdminSEReportTracking from '../Dashboard/AdminSEReportTracking';
+const TutorManageBlog = lazy(() => import('../Dashboard/TutorManageBlog'));
+const TutorManageCourse = lazy(() => import('../Dashboard/TutorManageCourse'));
+const TutorManageStudents = lazy(() => import('../Dashboard/TutorManageStudents'));
+const TutorManageLearn = lazy(() => import('../Dashboard/TutorMangeLearn'));
+const TutorRewards = lazy(() => import('../Dashboard/TutorRewards'));
+const TutorBorgCoins = lazy(() => import('../Dashboard/TutorBorgCoins'));
+const UserReferral = lazy(() => import('../Dashboard/UserReferral'));
+const TutorReferral = lazy(() => import('../Dashboard/TutorReferral'));
+const SalesRepDashboard = lazy(() => import('../Dashboard/SalesRepDashboard'));
+const AdminManageSalesReps = lazy(() => import('../Dashboard/AdminManageSalesReps'));
+const SalesExecutiveLogin = lazy(() => import('../Pages/SalesExecutiveLogin'));
+const SalesExecutiveRewards = lazy(() => import('../Dashboard/SalesExecutiveRewards'));
+const AdminManageSEWithdrawals = lazy(() => import('../Dashboard/AdminManageSEWithdrawals'));
+const SalesExecutiveReport = lazy(() => import('../Dashboard/SalesExecutiveReport'));
+const AdminSEReportTracking = lazy(() => import('../Dashboard/AdminSEReportTracking'));
 
 
 // 👤 Profiles
-import AdminProfile from '../Profile/AdminProfile';
-import TutorProfile from '../Profile/TutorProfile';
-import UserProfile from '../Profile/UserProfile';
-import SalesExecutiveProfile from '../Profile/SalesExecutiveProfile';
+const AdminProfile = lazy(() => import('../Profile/AdminProfile'));
+const TutorProfile = lazy(() => import('../Profile/TutorProfile'));
+const UserProfile = lazy(() => import('../Profile/UserProfile'));
+const SalesExecutiveProfile = lazy(() => import('../Profile/SalesExecutiveProfile'));
 
 // 📝 CMS Editing
-import HomeCms from '../AdminCms/HomeCms';
-import AboutCms from '../AdminCms/AboutCms';
-import ContactCms from '../AdminCms/ContactCms';
-import SupportCms from '../AdminCms/SupportCms';
-import PrivacyCms from '../AdminCms/PrivacyCms';
-import TermCondCms from '../AdminCms/TermCondCms';
-import LearnDetails from '../Pages/LearnDetails';
-import AdminManageLearn from '../Dashboard/AdminManageLearn';
-import VisitorAnalytics from '../Dashboard/VisitorAnalytics';
-import NewsDetail from '../Pages/NewsDetail';
-import Community from '../Pages/Community';
-import MyLearning from '../Pages/MyLearning';
+const HomeCms = lazy(() => import('../AdminCms/HomeCms'));
+const AboutCms = lazy(() => import('../AdminCms/AboutCms'));
+const ContactCms = lazy(() => import('../AdminCms/ContactCms'));
+const SupportCms = lazy(() => import('../AdminCms/SupportCms'));
+const PrivacyCms = lazy(() => import('../AdminCms/PrivacyCms'));
+const TermCondCms = lazy(() => import('../AdminCms/TermCondCms'));
+const LearnDetails = lazy(() => import('../Pages/LearnDetails'));
+const AdminManageLearn = lazy(() => import('../Dashboard/AdminManageLearn'));
+const VisitorAnalytics = lazy(() => import('../Dashboard/VisitorAnalytics'));
+const NewsDetail = lazy(() => import('../Pages/NewsDetail'));
+const Community = lazy(() => import('../Pages/Community'));
+const MyLearning = lazy(() => import('../Pages/MyLearning'));
 
 // ✅ Legal / Static Pages (added)
-import Privacy from '../Legal/Privacy';
-import Terms from '../Legal/Terms';
-import Cookies from '../Legal/Cookies';
-import Faq from '../Legal/Faq';
-import Accessibility from '../Legal/Accessibility';
-import Sitemap from '../Legal/Sitemap';
+const Privacy = lazy(() => import('../Legal/Privacy'));
+const Terms = lazy(() => import('../Legal/Terms'));
+const Cookies = lazy(() => import('../Legal/Cookies'));
+const Faq = lazy(() => import('../Legal/Faq'));
+const Accessibility = lazy(() => import('../Legal/Accessibility'));
+const Sitemap = lazy(() => import('../Legal/Sitemap'));
 
 // =============================
 // 🚀 Main Route Component
 // =============================
 function PagesRoute() {
   return (
-    <Routes>
+    <Suspense fallback={<div role="status" style={{ minHeight: '70vh', padding: '6rem 5%' }}>Loading…</div>}>
+      <Routes>
 
       {/* 🌐 General Pages */}
       <Route path="/" element={<Home />} />
@@ -234,7 +235,8 @@ function PagesRoute() {
 
       {/* 404 fallback (optional) */}
       {/* <Route path="*" element={<NotFound />} /> */}
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }
 

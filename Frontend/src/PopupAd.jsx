@@ -1,71 +1,45 @@
-import React, { useState, useEffect } from "react";
-import posterImg from "./assets/images/poster-2.png";
+import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, X } from 'lucide-react';
+import welcome from './assets/images/student-welcome.svg';
+import './Styles/ComponentsStyle/Welcome.css';
 
-function PopupAd() {
-  const [showAd, setShowAd] = useState(true);
+export default function PopupAd() {
+  const dialog = useRef(null);
+  const timer = useRef(null);
+  const pause = () => clearTimeout(timer.current);
+  const close = () => {
+    pause();
+    dialog.current.close();
+  };
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowAd(false);
-    }, 5000);
-    return () => clearTimeout(timer);
+    const banner = dialog.current;
+    banner.showModal();
+    timer.current = setTimeout(() => banner.close(), 5000);
+    return () => {
+      clearTimeout(timer.current);
+      banner.close();
+    };
   }, []);
 
-  if (!showAd) return null;
-
   return (
-    <div style={styles.overlay}>
-      <div style={styles.popup}>
-        <button onClick={() => setShowAd(false)} style={styles.close}>✖</button>
-        <img src={posterImg} alt="Ad" style={styles.image} />
+    <dialog ref={dialog} className="tb-welcome" aria-labelledby="welcome-title"
+      aria-describedby="welcome-message" onKeyDown={pause} onPointerDown={pause}
+      onClick={e => { if (e.target === dialog.current) close(); }}>
+      <div className="tb-welcome__banner">
+        <img src={welcome} className="tb-welcome__art" alt="" width="400" height="360" />
+        <button type="button" className="tb-welcome__close" aria-label="Close welcome message" onClick={close}>
+          <X size={19} />
+        </button>
+        <div className="tb-welcome__copy">
+          <h2 id="welcome-title">Welcome to<br /><span>TechBorg Learn!</span></h2>
+          <p id="welcome-message">Pick a skill you’re curious about. Start with one lesson today.</p>
+          <Link className="tb-welcome__link" to="/courses" onClick={close}>
+            Explore courses <ArrowRight size={18} />
+          </Link>
+        </div>
       </div>
-    </div>
+    </dialog>
   );
 }
-
-const styles = {
-  overlay: {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    width: "100%",
-    height: "100%",
-    background: "transparent",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 9999
-  },
-  popup: {
-    position: "relative",
-    display: "inline-block",
-    borderRadius: "8px",
-    overflow: "hidden",
-    boxShadow: "0 8px 32px rgba(0,0,0,0.25)"
-  },
-  image: {
-    display: "block",
-    width: "380px",
-    height: "auto",
-    borderRadius: "8px"
-  },
-  close: {
-    position: "absolute",
-    top: "8px",
-    right: "10px",
-    border: "none",
-    background: "rgba(0,0,0,0.45)",
-    color: "#fff",
-    fontSize: "16px",
-    cursor: "pointer",
-    borderRadius: "50%",
-    width: "28px",
-    height: "28px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 1
-  }
-};
-
-export default PopupAd;

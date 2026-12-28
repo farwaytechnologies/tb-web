@@ -1,6 +1,6 @@
 /* ===== About.css — TechBorg dark theme ===== */
 
-.ab-page {`n  background: var(--bg, #0a0a0f);
+.ab-page {
   min-height: 100vh;
   background-color: var(--bg, #0a0a0f);
   color: #e2e8f0;
