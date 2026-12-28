@@ -78,6 +78,13 @@ exports.submitAttempt = async (req, res) => {
       return res.status(400).json({ error: 'You have already attempted this exam.' });
     }
 
+    // The exam form uses -1 for an unanswered question.
+    if (!Array.isArray(answers) || answers.length !== exam.questions.length ||
+        answers.some((value, i) => !Number.isInteger(value) || value < -1 ||
+          value >= exam.questions[i].options.length)) {
+      return res.status(400).json({ error: 'Invalid exam answers. Reload the exam and try again.' });
+    }
+
     // Grade
     let score = 0;
     exam.questions.forEach((q, i) => {
@@ -88,8 +95,12 @@ exports.submitAttempt = async (req, res) => {
     const percent = total > 0 ? Math.round((score / total) * 100) : 0;
     const passed = percent >= exam.passMark;
 
-    exam.attempts.push({ userId, userName, answers, score, total, submittedAt: new Date() });
-    await exam.save();
+    const saved = await Exam.updateOne(
+      { _id: exam._id, 'attempts.userId': { $ne: userId } },
+      { $push: { attempts: { userId, userName, answers, score, total, submittedAt: new Date() } } }
+    );
+    if (!saved.modifiedCount)
+      return res.status(400).json({ error: 'You have already attempted this exam.' });
 
     res.json({ score, total, percent, passed, passMark: exam.passMark });
   } catch (err) {

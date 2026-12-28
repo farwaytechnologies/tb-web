@@ -1,5 +1,5 @@
 import { apiFetch } from '../apiFetch';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ClipboardList, Clock, CheckCircle, XCircle, ChevronRight } from 'lucide-react';
 import '../Styles/PagesStyle/Exam.css';
@@ -42,38 +42,48 @@ export default function Exam() {
     setActive(data);
     setAnswers(new Array(data.questions.length).fill(null));
     setResult(null);
-    setTimeLeft(data.duration * 60);
+    setTimeLeft(Math.ceil(data.duration * 60));
   };
 
   useEffect(() => {
     if (!active) return;
     timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); handleSubmit(true); return 0; }
-        return t - 1;
-      });
+      setTimeLeft(t => Math.max(0, t - 1));
     }, 1000);
     return () => clearInterval(timerRef.current);
   }, [active]);
 
-  const handleSubmit = async (auto = false) => {
+  const handleSubmit = useCallback(async (auto = false) => {
+    if (!active || submitting) return;
     if (!auto && !window.confirm('Submit exam now?')) return;
     clearInterval(timerRef.current);
+    timerRef.current = null;
     setSubmitting(true);
     const uid = user._id || user.id;
-    const res = await apiFetch(`${API_URL}/api/exams/${active._id}/submit`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId: uid, userName: user.name, answers: answers.map(a => a ?? -1) }),
-    });
-    const data = await res.json();
-    setSubmitting(false);
-    if (!res.ok) { alert(data.error || 'Submission failed'); return; }
-    setResult(data);
-    setActive(null);
-    // refresh results
-    apiFetch(`${API_URL}/api/exams/results/${uid}`).then(r => r.json()).then(r => setResults(Array.isArray(r) ? r : []));
-  };
+    try {
+      const res = await apiFetch(`${API_URL}/api/exams/${active._id}/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: uid, userName: user.name, answers: answers.map(a => a ?? -1) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || data.message || 'Submission failed');
+      setResult(data);
+      setActive(null);
+      apiFetch(`${API_URL}/api/exams/results/${uid}`).then(r => r.json())
+        .then(r => { if (Array.isArray(r)) setResults(r); })
+        .catch(() => { /* Keep the submitted score visible if refresh fails. */ });
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }, [active, answers, submitting, user]);
+
+  // Submit from the current render so the timer never captures stale answers.
+  useEffect(() => {
+    if (active && timeLeft === 0 && timerRef.current !== null) handleSubmit(true);
+  }, [active, timeLeft, handleSubmit]);
 
   const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
@@ -103,7 +113,7 @@ export default function Exam() {
                 <div className="exam-opts">
                   {q.options.map((opt, oi) => (
                     <label key={oi} className={`exam-opt ${answers[qi] === oi ? 'selected' : ''}`}>
-                      <input type="radio" name={`q${qi}`} checked={answers[qi] === oi}
+                      <input type="radio" name={`q${qi}`} checked={answers[qi] === oi} disabled={submitting || timeLeft === 0}
                         onChange={() => setAnswers(a => { const n = [...a]; n[qi] = oi; return n; })} />
                       {opt}
                     </label>

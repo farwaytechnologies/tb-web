@@ -1,23 +1,9 @@
 const LearningProgress = require('../models/LearningProgress');
 const Enrollment = require('../models/Enrollment');
-const StudentReward = require('../models/StudentReward');
+const Course = require('../models/Course');
+const { withCompletionSession, changePoints, completeCourse } = require('./courseCompletion');
 
-const LESSON_POINTS = 10;      // points per lesson marked complete
-const COMPLETION_POINTS = 100; // bonus when course hits 100%
-
-async function awardPoints(userId, points, reason, courseId) {
-  try {
-    let reward = await StudentReward.findOne({ userId });
-    if (!reward) {
-      reward = new StudentReward({ userId, points: 0, history: [] });
-    }
-    reward.points += points;
-    reward.history.push({ points, reason, courseId: courseId || null, date: new Date() });
-    await reward.save();
-  } catch (err) {
-    console.error('awardPoints error:', err);
-  }
-}
+const LESSON_POINTS = 10;
 
 // GET /api/progress/:userId
 exports.getUserProgress = async (req, res) => {
@@ -43,92 +29,72 @@ exports.getCourseProgress = async (req, res) => {
   }
 };
 
-// POST /api/progress/mark
-exports.markLesson = async (req, res) => {
+async function updateLesson(req, res, mark) {
+  const { userId, courseId, enrollmentId, lessonKey } = req.body;
+  if (![userId, courseId, lessonKey].every(v => typeof v === 'string' && v) ||
+      (mark && !enrollmentId) || (enrollmentId != null && typeof enrollmentId !== 'string'))
+    return res.status(400).json({ error: 'Missing or invalid lesson fields' });
+
   try {
-    const { userId, courseId, enrollmentId, lessonKey, totalLessons } = req.body;
-    if (!userId || !courseId || !enrollmentId || !lessonKey) {
-      return res.status(400).json({ error: 'Missing required fields' });
-    }
+    const filter = { userId, courseId, status: 'Accepted' };
+    if (enrollmentId != null) filter._id = enrollmentId;
+    const result = await withCompletionSession(async session => {
+      const enrollment = await Enrollment.findOne(filter).session(session);
+      if (!enrollment) return { status: 403, error: 'Accepted enrollment required' };
+      const course = await Course.findById(courseId).select('title modules.videos._id').session(session);
+      if (!course) return { status: 404, error: 'Course not found' };
 
-    if (typeof enrollmentId !== 'string' || typeof courseId !== 'string' ||
-        !await Enrollment.exists({ _id: enrollmentId, userId, courseId, status: 'Accepted' }))
-      return res.sendStatus(403);
-    let progress = await LearningProgress.findOne({ userId, courseId });
-    if (!progress) {
-      progress = new LearningProgress({
-        userId, courseId, enrollmentId,
-        completedLessons: [], totalLessons: totalLessons || 0
-      });
-    }
+      // Match the module-video keys used by CourseModule.jsx. Never award a
+      // certificate based on the lesson count supplied by a browser.
+      const keys = new Set();
+      course.modules.forEach((module, i) => module.videos.forEach((_, j) => keys.add(`${i}-${j}`)));
+      if (!keys.has(lessonKey)) return { status: 400, error: 'Unknown lesson' };
 
-    const alreadyDone = progress.completedLessons.includes(lessonKey);
+      const previous = await LearningProgress.findOne({ userId, courseId }).session(session);
+      if (!previous && !mark) return {};
+      const completed = new Set((previous?.completedLessons || []).filter(key => keys.has(key)));
+      const changed = completed.has(lessonKey) !== mark;
+      if (mark) completed.add(lessonKey);
+      else completed.delete(lessonKey);
 
-    if (!alreadyDone) {
-      progress.completedLessons.push(lessonKey);
-      // Award lesson points only for new completions
-      await awardPoints(userId, LESSON_POINTS, `Lesson completed`, courseId);
-    }
+      const finished = completed.size === keys.size;
+      const now = new Date();
+      const values = {
+        enrollmentId: enrollment._id,
+        completedLessons: [...completed],
+        totalLessons: keys.size,
+        progressPercent: finished ? 100 : Math.min(99, Math.round(completed.size * 100 / keys.size)),
+        completedAt: finished ? previous?.completedAt || now : null,
+        lastAccessedAt: now,
+      };
+      const progress = previous
+        ? await LearningProgress.findOneAndUpdate(
+          { _id: previous._id, __v: previous.__v },
+          { $set: values, $inc: { __v: 1 } }, { new: true, session })
+        : await new LearningProgress({ userId, courseId, ...values }).save({ session });
+      if (!progress) return { status: 409, error: 'Progress changed. Refresh and try again.' };
 
-    if (totalLessons) progress.totalLessons = totalLessons;
-    const total = progress.totalLessons || 1;
-    progress.progressPercent = Math.round((progress.completedLessons.length / total) * 100);
-    progress.lastAccessedAt = new Date();
-
-    // Award course completion bonus once
-    if (progress.progressPercent >= 100 && !progress.completedAt) {
-      progress.completedAt = new Date();
-      await Enrollment.findByIdAndUpdate(enrollmentId, {
-        $set: { completed: true, completedAt: new Date() }
-      });
-      await awardPoints(userId, COMPLETION_POINTS, 'Course completed', courseId);
-    }
-
-    await progress.save();
-    res.json(progress);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-};
-
-// POST /api/progress/unmark
-exports.unmarkLesson = async (req, res) => {
-  try {
-    const { userId, courseId, lessonKey, totalLessons } = req.body;
-    const progress = await LearningProgress.findOne({ userId, courseId });
-    if (!progress) return res.json({});
-
-    const wasDone = progress.completedLessons.includes(lessonKey);
-    progress.completedLessons = progress.completedLessons.filter(k => k !== lessonKey);
-
-    if (totalLessons) progress.totalLessons = totalLessons;
-    const total = progress.totalLessons || 1;
-    progress.progressPercent = Math.round((progress.completedLessons.length / total) * 100);
-    if (progress.progressPercent < 100) progress.completedAt = null;
-    progress.lastAccessedAt = new Date();
-
-    // Deduct lesson points if it was previously marked done
-    if (wasDone) {
-      try {
-        let reward = await StudentReward.findOne({ userId });
-        if (reward && reward.points >= LESSON_POINTS) {
-          reward.points -= LESSON_POINTS;
-          reward.history.push({
-            points: -LESSON_POINTS,
-            reason: 'Lesson unmarked',
-            courseId: courseId || null,
-            date: new Date()
-          });
-          await reward.save();
-        }
-      } catch (err) {
-        console.error('Deduct points error:', err);
+      if (changed) {
+        await changePoints(userId, courseId, mark ? LESSON_POINTS : -LESSON_POINTS,
+          mark ? 'Lesson completed' : 'Lesson unmarked', session);
       }
-    }
-
-    await progress.save();
-    res.json(progress);
+      if (finished && (!enrollment.completed || !enrollment.certificateId)) {
+        await completeCourse(enrollment, course, session);
+      } else if (!finished && previous?.completedAt && enrollment.completed) {
+        // Keep the original ID for reactivation. Listing and verification both
+        // require completed:true, so the certificate is inactive while reopened.
+        await Enrollment.updateOne({ _id: enrollment._id },
+          { $set: { completed: false, completedAt: null } }, { session });
+      }
+      return progress;
+    });
+    if (result.error) return res.status(result.status).json({ error: result.error });
+    res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (err.code === 11000) return res.status(409).json({ error: 'Progress changed. Refresh and try again.' });
+    res.status(500).json({ error: 'Unable to save lesson progress' });
   }
-};
+}
+
+exports.markLesson = (req, res) => updateLesson(req, res, true);
+exports.unmarkLesson = (req, res) => updateLesson(req, res, false);

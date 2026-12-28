@@ -35,8 +35,10 @@ function CourseModules() {
       .then(res => res.json())
       .then(data => {
         setCourse(data);
-        const first = data.modules?.find(m => m.videos?.length > 0);
-        setSelectedVideo(first?.videos?.[0]);
+        const first = data.modules?.findIndex(m => m.videos?.length > 0) ?? -1;
+        setSelectedMod(Math.max(0, first));
+        setSelectedVid(0);
+        setSelectedVideo(data.modules?.[first]?.videos?.[0]);
         setLoading(false);
       })
       .catch(() => setLoading(false));

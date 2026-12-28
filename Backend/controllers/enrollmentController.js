@@ -1,4 +1,5 @@
 const Enrollment = require('../models/Enrollment');
+const { withCompletionSession, completeCourse } = require('./courseCompletion');
 const StudentReward = require('../models/StudentReward');
 const TutorReward = require('../models/TutorReward');
 const Course = require('../models/Course');
@@ -168,32 +169,13 @@ exports.completeEnrollment = async (req, res) => {
     if (!enrollment) return res.status(404).json({ error: 'Enrollment not found' });
     if (req.user.role !== 'admin' && enrollment.courseId?.instructor !== req.user.name)
       return res.sendStatus(403);
-    if (enrollment.completed) return res.status(400).json({ error: 'Already completed' });
-
-    const certId = 'CERT-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6).toUpperCase();
-
-    const updated = await Enrollment.findByIdAndUpdate(
-      req.params.id,
-      { $set: { completed: true, completedAt: new Date(), certificateId: certId } },
-      { new: true }
-    ).populate('courseId', 'title instructor');
-
-    // Award completion bonus points
-    try {
-      const COMPLETION_POINTS = 100;
-      let reward = await StudentReward.findOne({ userId: enrollment.userId });
-      if (!reward) reward = new StudentReward({ userId: enrollment.userId, points: 0, history: [] });
-      reward.points += COMPLETION_POINTS;
-      reward.history.push({
-        points: COMPLETION_POINTS,
-        reason: `Course completed: ${enrollment.courseId?.title || 'Course'}`,
-        courseId: enrollment.courseId?._id || enrollment.courseId,
-        date: new Date()
-      });
-      await reward.save();
-    } catch (rewardErr) {
-      console.error('Completion reward error:', rewardErr);
-    }
+    if (!enrollment.courseId) return res.status(404).json({ error: 'Course not found' });
+    if (enrollment.completed && enrollment.certificateId)
+      return res.status(400).json({ error: 'Already completed' });
+    const updated = await withCompletionSession(session =>
+      completeCourse(enrollment, enrollment.courseId, session));
+    if (!updated) return res.status(409).json({ error: 'Enrollment changed. Refresh and try again.' });
+    await updated.populate('courseId', 'title instructor');
 
     res.json({ message: 'Marked as completed', enrollment: updated });
   } catch (err) {
