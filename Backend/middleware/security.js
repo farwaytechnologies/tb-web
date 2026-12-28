@@ -49,7 +49,7 @@ function xssMiddleware(req, res, next) {
 }
 
 // These JSON lists are intentional, not repeated scalar form parameters.
-const jsonLists = new Set(['questions', 'answers', 'modules', 'tags']);
+const jsonLists = new Set(['questions', 'answers', 'modules', 'tags', 'features']);
 
 function hppMiddleware(req, res, next) {
   if (req.body && typeof req.body === 'object') {

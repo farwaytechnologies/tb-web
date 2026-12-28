@@ -124,7 +124,7 @@ async function parseDocx(buffer) {
 
 // ─── Helper: parse .json file ────────────────────────────────────────────────
 function parseJson(buffer) {
-  const data = JSON.parse(buffer.toString('utf-8'));
+  const data = JSON.parse(buffer.toString('utf-8').replace(/^\uFEFF/, ''));
   return Array.isArray(data) ? data : [data];
 }
 
@@ -139,11 +139,22 @@ exports.uploadCourse = async (req, res) => {
     let created = [];
 
     if (ext === 'json') {
-      const entries = parseJson(buffer);
+      let entries;
+      try {
+        entries = parseJson(buffer);
+      } catch {
+        return res.status(400).json({ message: 'Invalid JSON file.' });
+      }
+      if (!entries.length) return res.status(400).json({ message: 'No courses to import.' });
 
       for (const entry of entries) {
-        if (!entry.language) {
-          return res.status(400).json({ message: 'Each entry must have a "language" field.' });
+        const index = created.length + 1;
+        if (typeof entry?.language !== 'string' || !entry.language.trim()) {
+          return res.status(400).json({ message: `Course ${index} needs a language.` });
+        }
+        if (entry.modules !== undefined && (!Array.isArray(entry.modules) ||
+            entry.modules.some(m => typeof m?.title !== 'string' || !m.title.trim()))) {
+          return res.status(400).json({ message: `Course ${index} needs a list of modules with titles.` });
         }
         const doc = new Learn({
           language: entry.language,
@@ -158,8 +169,27 @@ exports.uploadCourse = async (req, res) => {
             image: m.image || '',
           })),
         });
-        await doc.save();
+        if (doc.validateSync()) {
+          return res.status(400).json({ message: `Invalid fields in course ${index}.` });
+        }
         created.push(doc);
+      }
+
+      // Validate the entire file before publishing. Atlas can also roll back
+      // a mid-batch write failure; standalone MongoDB needs explicit cleanup.
+      const hello = await Learn.db.db.admin().command({ hello: 1 });
+      if (hello.setName || hello.msg === 'isdbgrid') {
+        await Learn.db.transaction(async session => {
+          await Learn.insertMany(created, { session, ordered: true });
+        });
+      } else {
+        const ids = created.map(doc => doc._id);
+        try {
+          await Learn.insertMany(created, { ordered: true });
+        } catch (err) {
+          await Learn.deleteMany({ _id: { $in: ids } });
+          throw err;
+        }
       }
 
     } else if (ext === 'docx') {

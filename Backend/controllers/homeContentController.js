@@ -14,6 +14,9 @@ const getHomeContent = async (req, res) => {
 const updateHomeContent = async (req, res) => {
   try {
     const { heroTitle, heroSubtitle, features, ctaText, ctaButtonText, ctaLink } = req.body;
+    if (features !== undefined && !Array.isArray(features)) {
+      return res.status(400).json({ error: 'Features must be a list' });
+    }
 
     let content = await HomeContent.findOne();
 
@@ -21,7 +24,7 @@ const updateHomeContent = async (req, res) => {
       // Update existing
       content.heroTitle = heroTitle;
       content.heroSubtitle = heroSubtitle;
-      content.features = features;
+      if (features !== undefined) content.features = features;
       content.ctaText = ctaText;
       content.ctaButtonText = ctaButtonText;
       content.ctaLink = ctaLink;
