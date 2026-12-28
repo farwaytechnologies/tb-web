@@ -1,4 +1,5 @@
 const SecurityLog = require('../models/SecurityLog');
+const { clientIp } = require('../middleware/clientIp');
 
 // GET /api/security/logs
 exports.getLogs = async (req, res) => {
@@ -108,7 +109,7 @@ exports.seedTestLog = async (req, res) => {
     await SecurityLog.create({
       event: 'FAILED_LOGIN',
       severity: 'medium',
-      ip: req.ip || '127.0.0.1',
+      ip: clientIp(req),
       userAgent: req.headers['user-agent'] || 'test',
       path: '/api/auth/login',
       method: 'POST',

@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import '../Styles/PagesStyle/Login.css';
@@ -27,7 +28,7 @@ export default function ResetPassword() {
     if (password !== confirm) return (setStatus('error'), setMsg('Passwords do not match.'));
     setLoading(true);
     try {
-      const res = await fetch(`${API}/api/auth/reset-password`, {
+      const res = await request(`${API}/api/auth/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, password }),

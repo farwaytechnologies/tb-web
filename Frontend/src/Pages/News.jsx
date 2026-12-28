@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Newspaper, X, Clock } from 'lucide-react';
@@ -70,7 +71,7 @@ export default function News() {
   const [activeCategory, setActiveCategory] = useState('All');
 
   useEffect(() => {
-    fetch(`${API_URL}/api/news`)
+    request(`${API_URL}/api/news`)
       .then(r => r.json())
       .then(d => {
         if (Array.isArray(d)) setNews([...d].sort((a, b) => new Date(b.date) - new Date(a.date)));

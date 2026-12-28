@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Clock, User, Calendar, Tag, Share2, Copy, Check, BookOpen, ChevronRight } from 'lucide-react';
@@ -23,8 +24,8 @@ export default function BlogDetails() {
   useEffect(() => {
     window.scrollTo(0, 0);
     Promise.all([
-      fetch(`${API_URL}/api/blogs/${id}`).then(r => r.json()),
-      fetch(`${API_URL}/api/blogs`).then(r => r.json()),
+      request(`${API_URL}/api/blogs/${id}`).then(r => r.json()),
+      request(`${API_URL}/api/blogs`).then(r => r.json()),
     ]).then(([single, all]) => {
       setPost(single);
       setRelated(Array.isArray(all) ? all.filter(b => b._id !== id).slice(0, 3) : []);

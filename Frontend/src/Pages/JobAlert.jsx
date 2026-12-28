@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../Styles/PagesStyle/JobAlert.css';
@@ -14,7 +15,7 @@ const JobAlert = () => {
   const [activeLevel, setActiveLevel] = useState('All');
 
   useEffect(() => {
-    fetch(`${API}/api/jobs`)
+    request(`${API}/api/jobs`)
       .then(r => { if (!r.ok) throw new Error(); return r.json(); })
       .then(data => { setJobs(data); setFiltered(data); })
       .catch(() => setError('Failed to load job listings.'))

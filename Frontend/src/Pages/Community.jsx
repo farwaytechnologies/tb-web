@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { MessageSquare, Heart, Pin, Search, Plus, X, Send, Trash2, Users, FileText, ChevronLeft, ChevronRight } from 'lucide-react';
 import '../Styles/PagesStyle/Community.css';
@@ -71,7 +72,7 @@ export default function Community() {
       const params = new URLSearchParams({ page, limit: 15 });
       if (category !== 'all') params.set('category', category);
       if (search) params.set('search', search);
-      const res = await fetch(`${API}/api/community/posts?${params}`);
+      const res = await request(`${API}/api/community/posts?${params}`);
       const d = await res.json();
       setPosts(d.posts || []);
       setTotal(d.total || 0);
@@ -83,7 +84,7 @@ export default function Community() {
   useEffect(() => { fetchPosts(); }, [fetchPosts]);
 
   useEffect(() => {
-    fetch(`${API}/api/community/stats`)
+    request(`${API}/api/community/stats`)
       .then(r => r.json()).then(setStats).catch(() => {});
   }, []);
 
@@ -225,7 +226,7 @@ function PostCard({ post, currentUser, onOpen, onLiked, showToast }) {
     e.stopPropagation();
     if (!currentUser) { showToast('err', 'Login to like posts'); return; }
     try {
-      const res = await fetch(`${API}/api/community/posts/${post._id}/like`, { method: 'POST', headers: authHeader() });
+      const res = await request(`${API}/api/community/posts/${post._id}/like`, { method: 'POST', headers: authHeader() });
       const d = await res.json();
       onLiked(post._id, d);
     } catch { showToast('err', 'Failed to like'); }
@@ -272,7 +273,7 @@ function NewPostModal({ onClose, onCreated }) {
     setError('');
     setSaving(true);
     try {
-      const res = await fetch(`${API}/api/community/posts`, {
+      const res = await request(`${API}/api/community/posts`, {
         method: 'POST', headers: authHeader(),
         body: JSON.stringify({ ...form, tags: form.tags.split(',').map(t => t.trim()).filter(Boolean) }),
       });
@@ -335,14 +336,14 @@ function PostDetailModal({ post, currentUser, onClose, onDeleted, showToast }) {
   const [liked, setLiked]         = useState(currentUser && post.likes?.some(l => (l?._id || l) === currentUser.id));
 
   useEffect(() => {
-    fetch(`${API}/api/community/posts/${post._id}/comments`)
+    request(`${API}/api/community/posts/${post._id}/comments`)
       .then(r => r.json()).then(d => { setComments(d); setLoadingC(false); }).catch(() => setLoadingC(false));
   }, [post._id]);
 
   const handleLike = async () => {
     if (!currentUser) { showToast('err', 'Login to like'); return; }
     try {
-      const res = await fetch(`${API}/api/community/posts/${post._id}/like`, { method: 'POST', headers: authHeader() });
+      const res = await request(`${API}/api/community/posts/${post._id}/like`, { method: 'POST', headers: authHeader() });
       const d = await res.json();
       setLikes(d.likes); setLiked(d.liked);
     } catch { showToast('err', 'Failed'); }
@@ -352,7 +353,7 @@ function PostDetailModal({ post, currentUser, onClose, onDeleted, showToast }) {
     if (!commentText.trim() || !currentUser) return;
     setSubmitting(true);
     try {
-      const res = await fetch(`${API}/api/community/posts/${post._id}/comments`, {
+      const res = await request(`${API}/api/community/posts/${post._id}/comments`, {
         method: 'POST', headers: authHeader(),
         body: JSON.stringify({ body: commentText, parent: replyTo }),
       });
@@ -369,7 +370,7 @@ function PostDetailModal({ post, currentUser, onClose, onDeleted, showToast }) {
 
   const deleteComment = async (id, parentId) => {
     try {
-      await fetch(`${API}/api/community/comments/${id}`, { method: 'DELETE', headers: authHeader() });
+      await request(`${API}/api/community/comments/${id}`, { method: 'DELETE', headers: authHeader() });
       if (parentId) {
         setComments(cs => cs.map(c => c._id === parentId ? { ...c, replies: c.replies.filter(r => r._id !== id) } : c));
       } else {
@@ -381,7 +382,7 @@ function PostDetailModal({ post, currentUser, onClose, onDeleted, showToast }) {
   const deletePost = async () => {
     if (!window.confirm('Delete this post?')) return;
     try {
-      await fetch(`${API}/api/community/posts/${post._id}`, { method: 'DELETE', headers: authHeader() });
+      await request(`${API}/api/community/posts/${post._id}`, { method: 'DELETE', headers: authHeader() });
       onDeleted(post._id);
     } catch { showToast('err', 'Failed to delete post'); }
   };

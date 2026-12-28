@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../Styles/PagesStyle/Login.css';
@@ -31,7 +32,7 @@ export default function SalesExecutiveLogin() {
     setError('');
     setLoading(true);
     try {
-      const res = await fetch(`${API}/api/auth/login`, {
+      const res = await request(`${API}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -60,13 +61,13 @@ export default function SalesExecutiveLogin() {
     setForgotLoading(true);
     setForgotStatus('');
     try {
-      const res = await fetch(`${API}/api/auth/forgot-password`, {
+      const res = await request(`${API}/api/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: forgotEmail }),
       });
       const data = await res.json();
-      setForgotStatus('success');
+      setForgotStatus(res.ok ? 'success' : 'error');
       setForgotMsg(data.message);
     } catch {
       setForgotStatus('error');

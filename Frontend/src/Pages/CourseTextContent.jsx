@@ -1,3 +1,4 @@
+import { request } from '../request';
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import '../Styles/PagesStyle/CourseTextContent.css';
@@ -8,7 +9,7 @@ export default function CourseTextContent() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL}/api/courses/${id}`)
+    request(`${import.meta.env.VITE_API_URL}/api/courses/${id}`)
       .then(res => res.json())
       .then(data => {
         setCourse(data);

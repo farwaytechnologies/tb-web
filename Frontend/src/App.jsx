@@ -7,6 +7,7 @@ import PagesRout from "./Routes/PagesRoute";
 import PopupAd from "./PopupAd";
 import { ThemeProvider } from "./context/ThemeContext";
 import ToastContainer from "./Components/Toast";
+import ConnectionStatus from "./Components/ConnectionStatus";
 
 
 // 🌍 API base URL (Render for production or localhost)
@@ -94,6 +95,7 @@ function App() {
         <VisitorTracker />
         <PopupAd />
         <ToastContainer />
+        <ConnectionStatus />
         <Navbar />
         <PagesRout />
         <Footer />

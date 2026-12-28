@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState, useRef } from 'react';
 import { Search, Mail, Phone, MessageCircle, ChevronDown, ChevronRight, Send, X, Minimize2, Maximize2 } from 'lucide-react';
 import SEO from '../Components/SEO';
@@ -53,7 +54,7 @@ export default function Support() {
   const chatEndRef = useRef(null);
 
   useEffect(() => {
-    fetch(`${API}/api/support`)
+    request(`${API}/api/support`)
       .then(r => r.json())
       .then(data => setCategories(Array.isArray(data) && data.length > 0 ? data : DEFAULT_CATEGORIES))
       .catch(() => setCategories(DEFAULT_CATEGORIES))
@@ -73,7 +74,7 @@ export default function Support() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch(`${API}/api/contact`, {
+      const res = await request(`${API}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: form.name, email: form.email, phone: form.phone, message: `[${form.subject}] ${form.message}` }),

@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Search, X, Calendar, User, ChevronRight, Tag } from 'lucide-react';
@@ -19,7 +20,7 @@ export default function Blog() {
   const [activeCategory, setActiveCategory] = useState('All');
 
   useEffect(() => {
-    fetch(`${API_URL}/api/blogs`)
+    request(`${API_URL}/api/blogs`)
       .then(r => r.json())
       .then(d => { setPosts(Array.isArray(d) ? d : []); setLoading(false); })
       .catch(() => setLoading(false));

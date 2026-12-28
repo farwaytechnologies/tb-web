@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Tag, ArrowRight, Lightbulb, Zap, TrendingUp } from 'lucide-react';
@@ -13,7 +14,7 @@ export default function Innovation() {
   const [activeTag, setActiveTag] = useState('All');
 
   useEffect(() => {
-    fetch(`${API}/api/innovations`)
+    request(`${API}/api/innovations`)
       .then(r => r.json())
       .then(data => { setItems(Array.isArray(data) ? data : []); setLoading(false); })
       .catch(() => setLoading(false));

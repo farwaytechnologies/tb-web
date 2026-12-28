@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import SEO from '../Components/SEO';
@@ -44,13 +45,13 @@ export default function Login({ role = 'student' }) {
     setForgotLoading(true);
     setForgotStatus('');
     try {
-      const res = await fetch(`${API}/api/auth/forgot-password`, {
+      const res = await request(`${API}/api/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: forgotEmail }),
       });
       const data = await res.json();
-      setForgotStatus('success');
+      setForgotStatus(res.ok ? 'success' : 'error');
       setForgotMsg(data.message);
     } catch {
       setForgotStatus('error');
@@ -71,7 +72,7 @@ export default function Login({ role = 'student' }) {
       : { email: form.email, password: form.password };
 
     try {
-      const res = await fetch(url, {
+      const res = await request(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

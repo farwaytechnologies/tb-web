@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Award, Download, CheckCircle, XCircle, Calendar, User, BookOpen, Share2, Copy, Check } from 'lucide-react';
@@ -14,7 +15,7 @@ export default function CertificateVerify() {
   const printRef = useRef();
 
   useEffect(() => {
-    fetch(`${API}/api/enrollments/verify/${certId}`)
+    request(`${API}/api/enrollments/verify/${certId}`)
       .then(r => r.json())
       .then(data => {
         if (data.error) { setStatus('notfound'); return; }

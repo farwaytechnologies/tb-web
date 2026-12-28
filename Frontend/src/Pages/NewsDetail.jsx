@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Calendar, Tag, Share2, Copy, Check, Newspaper, ChevronRight, ChevronLeft } from 'lucide-react';
@@ -25,8 +26,8 @@ export default function NewsDetail() {
   useEffect(() => {
     window.scrollTo(0, 0);
     Promise.all([
-      fetch(`${API_URL}/api/news/${id}`).then(r => r.json()),
-      fetch(`${API_URL}/api/news`).then(r => r.json()),
+      request(`${API_URL}/api/news/${id}`).then(r => r.json()),
+      request(`${API_URL}/api/news`).then(r => r.json()),
     ]).then(([single, all]) => {
       setItem(single);
       const sorted = Array.isArray(all) ? [...all].sort((a, b) => new Date(b.date) - new Date(a.date)) : [];

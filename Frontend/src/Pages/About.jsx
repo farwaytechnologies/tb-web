@@ -1,3 +1,4 @@
+import { request } from '../request';
 import React, { useEffect, useState } from 'react';
 import { Loader, Target, Eye, Heart, Users, BookOpen, Award, Zap, Globe, ArrowRight, CheckCircle } from 'lucide-react';
 import '../Styles/PagesStyle/About.css';
@@ -49,8 +50,8 @@ export default function About() {
 
   useEffect(() => {
     Promise.all([
-      fetch(`${API}/api/about`).then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch(`${API}/api/about/stats`).then(r => r.ok ? r.json() : null).catch(() => null),
+      request(`${API}/api/about`).then(r => r.ok ? r.json() : null).catch(() => null),
+      request(`${API}/api/about/stats`).then(r => r.ok ? r.json() : null).catch(() => null),
     ]).then(([about, s]) => {
       setAboutData(about);
       setStats(s);

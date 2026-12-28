@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import '../Styles/PagesStyle/AdminLogin.css';
@@ -32,7 +33,7 @@ export default function AdminLogin() {
       : { email: form.email, password: form.password };
 
     try {
-      const res = await fetch(url, {
+      const res = await request(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...payload, adminCode: form.adminCode }),

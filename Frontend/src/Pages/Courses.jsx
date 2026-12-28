@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Search, X, Clock, ChevronRight, GraduationCap, Layers, Tag } from 'lucide-react';
@@ -20,7 +21,7 @@ export default function Courses() {
   const [level, setLevel] = useState('All');
 
   useEffect(() => {
-    fetch(`${API_URL}/api/courses`)
+    request(`${API_URL}/api/courses`)
       .then(r => r.json())
       .then(d => { setCourses(Array.isArray(d) ? d : []); setLoading(false); })
       .catch(() => setLoading(false));

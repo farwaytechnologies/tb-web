@@ -1,0 +1,39 @@
+.tb-connection {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 1px solid #696998;
+  background: #171937;
+  box-shadow: 0 6px 24px #03042352;
+  color: #fff;
+  font: 500 14px/1.45 system-ui, sans-serif;
+}
+.tb-connection button {
+  background: transparent;
+  border: 0;
+  color: #67eadb;
+  cursor: pointer;
+  padding: 8px 0;
+  font: inherit;
+}
+.tb-connection__spinner {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #67eadb55;
+  border-top-color: #67eadb;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tb-connection__spinner { animation: tb-connect 1s linear infinite; }
+}
+@keyframes tb-connect { to { transform: rotate(360deg); } }

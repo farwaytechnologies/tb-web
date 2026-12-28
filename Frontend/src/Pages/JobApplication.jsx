@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { User, Mail, Briefcase, BookOpen, FileText, ArrowLeft, CheckCircle, Upload, MapPin, BarChart2, Send } from 'lucide-react';
@@ -39,7 +40,7 @@ export default function JobApplication() {
   // Fetch job details
   useEffect(() => {
     if (!jobId) return;
-    fetch(`${API}/api/jobs/${jobId}`)
+    request(`${API}/api/jobs/${jobId}`)
       .then(r => r.ok ? r.json() : null)
       .then(data => { if (data) setJob(data); })
       .catch(() => {})
@@ -80,7 +81,7 @@ export default function JobApplication() {
     data.append('resume', form.resume);
 
     try {
-      const res = await fetch(`${API}/api/applications`, { method: 'POST', body: data });
+      const res = await request(`${API}/api/applications`, { method: 'POST', body: data });
       if (!res.ok) throw new Error();
       setSubmitted(true);
     } catch {

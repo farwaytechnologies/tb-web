@@ -1,4 +1,5 @@
 ﻿const rateLimit = require('express-rate-limit');
+const { clientIp, clientKey } = require('./clientIp');
 const geoip = require('geoip-lite');
 const SecurityLog = require('../models/SecurityLog');
 
@@ -60,7 +61,7 @@ function hppMiddleware(req, res, next) {
 
 const logEvent = async (req, event, severity = 'medium', extra = {}) => {
   try {
-    const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || '';
+    const ip = clientIp(req);
     const geo = geoip.lookup(ip);
     await SecurityLog.create({
       event, severity, ip,
@@ -74,6 +75,7 @@ const logEvent = async (req, event, severity = 'medium', extra = {}) => {
 };
 
 const authLimiter = rateLimit({
+  keyGenerator: clientKey,
   windowMs: 15 * 60 * 1000, max: 10,
   standardHeaders: true, legacyHeaders: false,
   handler: async (req, res) => {
@@ -85,6 +87,7 @@ const authLimiter = rateLimit({
 });
 
 const apiLimiter = rateLimit({
+  keyGenerator: clientKey,
   windowMs: 10 * 60 * 1000, max: 200,
   standardHeaders: true, legacyHeaders: false,
   handler: async (req, res) => {
@@ -96,6 +99,7 @@ const apiLimiter = rateLimit({
 });
 
 const adminLimiter = rateLimit({
+  keyGenerator: clientKey,
   windowMs: 10 * 60 * 1000, max: 50,
   standardHeaders: true, legacyHeaders: false,
   handler: async (req, res) => {

@@ -1,3 +1,5 @@
+import { request } from './request';
+
 // Only attach the session to the configured API, including private downloads.
 export function apiFetch(input, options = {}) {
   const url = new URL(input, window.location.href);
@@ -6,5 +8,5 @@ export function apiFetch(input, options = {}) {
   const headers = new Headers(options.headers);
   const token = localStorage.getItem('token');
   if (token) headers.set('Authorization', `Bearer ${token}`);
-  return fetch(url, { ...options, headers });
+  return request(url, { ...options, headers });
 }

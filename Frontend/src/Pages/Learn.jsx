@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X, BookOpen, Code2, ChevronRight, Layers } from 'lucide-react';
@@ -22,7 +23,7 @@ export default function Learn() {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    fetch(`${API_URL}/api/learn`)
+    request(`${API_URL}/api/learn`)
       .then(r => r.json())
       .then(d => { setLanguages(Array.isArray(d) ? d : []); setLoading(false); })
       .catch(() => setLoading(false));

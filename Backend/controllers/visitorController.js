@@ -1,5 +1,6 @@
 const Visitor = require("../models/Visitor");
 const geoip = require("geoip-lite");
+const { clientIp } = require('../middleware/clientIp');
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -47,12 +48,7 @@ function parseReferrer(ref = "") {
 
 exports.startSession = async (req, res) => {
   try {
-    let ip =
-      req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
-      req.socket?.remoteAddress ||
-      req.connection?.remoteAddress;
-
-    if (ip?.startsWith("::ffff:")) ip = ip.replace("::ffff:", "");
+    const ip = clientIp(req);
     // For localhost testing, use a real IP so geoip works
     const lookupIp = (ip === "127.0.0.1" || ip === "::1") ? "8.8.8.8" : ip;
 

@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useState } from 'react';
 import { Mail, Phone, MapPin, Clock, Send, User, MessageSquare, Linkedin, Twitter, Facebook, Instagram, CheckCircle, AlertCircle, ChevronDown } from 'lucide-react';
 import SEO from '../Components/SEO';
@@ -33,7 +34,7 @@ export default function Contact() {
     e.preventDefault();
     setLoading(true); setError(''); setSuccess('');
     try {
-      const res = await fetch(`${API}/api/contact`, {
+      const res = await request(`${API}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),

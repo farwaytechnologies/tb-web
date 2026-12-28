@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, Circle, Copy, Check, ChevronLeft, ChevronRight, BookOpen, Code2 } from 'lucide-react';
@@ -27,7 +28,7 @@ export default function LearnDetails() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_URL}/api/learn/${id}`)
+    request(`${API_URL}/api/learn/${id}`)
       .then(r => r.json())
       .then(d => { setLanguage(d); setLoading(false); })
       .catch(e => { setError(e.message); setLoading(false); });

@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import '../Styles/PagesStyle/InnovationDetail.css';
@@ -11,7 +12,7 @@ export default function InnovationDetail() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API}/api/innovations/${id}`)
+    request(`${API}/api/innovations/${id}`)
       .then((res) => res.json())
       .then((data) => {
         setInnovation(data);

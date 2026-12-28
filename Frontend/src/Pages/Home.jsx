@@ -1,3 +1,4 @@
+import { request } from '../request';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
@@ -60,9 +61,9 @@ export default function Home() {
     const fetchAll = async () => {
       try {
         const [homeRes, usersRes, coursesRes] = await Promise.all([
-          fetch(`${API}/api/home`),
-          fetch(`${API}/api/about/stats`),
-          fetch(`${API}/api/courses`),
+          request(`${API}/api/home`),
+          request(`${API}/api/about/stats`),
+          request(`${API}/api/courses`),
         ]);
         const [homeData, usersData, coursesData] = await Promise.all([
           homeRes.ok ? homeRes.json() : null,
