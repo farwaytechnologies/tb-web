@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { UserCog, Trash2, Plus, X, CheckCircle, AlertCircle, Search, Mail, Shield, Eye, EyeOff } from 'lucide-react';
 import '../Styles/DashbordStyle/AdminManageAdmin.css';
@@ -22,7 +23,7 @@ export default function AdminManageAdmin() {
 
   const fetchAdmins = () => {
     setLoading(true);
-    fetch(`${API}/api/auth/users`)
+    apiFetch(`${API}/api/auth/users`)
       .then(r => r.ok ? r.json() : [])
       .then(data => setAdmins(data.filter(u => u.role === 'admin')))
       .catch(() => setAdmins([]))
@@ -42,7 +43,7 @@ export default function AdminManageAdmin() {
     }
     if (!window.confirm(`Delete admin "${name}"? This cannot be undone.`)) return;
     try {
-      const res = await fetch(`${API}/api/auth/delete/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`${API}/api/auth/delete/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       showToast('ok', `Admin "${name}" deleted.`);
       fetchAdmins();
@@ -55,7 +56,7 @@ export default function AdminManageAdmin() {
     e.preventDefault();
     setAdding(true);
     try {
-      const res = await fetch(`${API}/api/auth/register`, {
+      const res = await apiFetch(`${API}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, role: 'admin' }),

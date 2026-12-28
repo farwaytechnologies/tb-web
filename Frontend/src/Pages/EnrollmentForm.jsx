@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { FileText, CheckCircle, ChevronRight } from 'lucide-react';
@@ -32,7 +33,7 @@ export default function EnrollmentForm() {
     const user = JSON.parse(localStorage.getItem('user') || 'null');
     if (!user) { navigate('/login'); return; }
     setForm(f => ({ ...f, name: user.name || '', email: user.email || '' }));
-    fetch(`${API_URL}/api/courses`)
+    apiFetch(`${API_URL}/api/courses`)
       .then(r => r.json())
       .then(data => {
         if (!Array.isArray(data)) return;
@@ -55,7 +56,7 @@ export default function EnrollmentForm() {
   const isFree = !selectedCourse || Number(selectedCourse.price) === 0;
 
   const enrollFree = async (user) => {
-    const res = await fetch(`${API_URL}/api/enrollments`, {
+    const res = await apiFetch(`${API_URL}/api/enrollments`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -77,7 +78,7 @@ export default function EnrollmentForm() {
     const loaded = await loadRazorpay();
     if (!loaded) throw new Error('Failed to load payment gateway. Check your connection.');
 
-    const orderRes = await fetch(`${API_URL}/api/payment/create-order`, {
+    const orderRes = await apiFetch(`${API_URL}/api/payment/create-order`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ courseId: form.course })
@@ -105,7 +106,7 @@ export default function EnrollmentForm() {
       rzp.open();
     }).then(async (response) => {
       setSubmitting(true);
-      const verifyRes = await fetch(`${API_URL}/api/payment/verify`, {
+      const verifyRes = await apiFetch(`${API_URL}/api/payment/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

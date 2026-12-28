@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { showToast } from '../Components/Toast';
@@ -35,7 +36,7 @@ export default function AdminManageLearn() {
   }, [navigate]);
 
   const fetchData = () =>
-    fetch(`${API_URL}/api/learn`).then(r => r.json())
+    apiFetch(`${API_URL}/api/learn`).then(r => r.json())
       .then(d => { setLearns(Array.isArray(d) ? d : []); setLoading(false); })
       .catch(() => setLoading(false));
 
@@ -53,7 +54,7 @@ export default function AdminManageLearn() {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this learn module?')) return;
-    await fetch(`${API_URL}/api/learn/${id}`, { method: 'DELETE' });
+    await apiFetch(`${API_URL}/api/learn/${id}`, { method: 'DELETE' });
     setLearns(prev => prev.filter(l => l._id !== id));
     showToast('Learning module deleted.', 'ok');
   };
@@ -64,7 +65,7 @@ export default function AdminManageLearn() {
     setSaving(true);
     const method = editId ? 'PUT' : 'POST';
     const url = editId ? `${API_URL}/api/learn/${editId}` : `${API_URL}/api/learn`;
-    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+    const res = await apiFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
     setSaving(false);
     if (!res.ok) return showToast('Save failed. Please try again.', 'err');
     showToast(editId ? `"${form.language}" updated successfully.` : `New learning course "${form.language}" has been successfully added!`, 'ok');
@@ -109,7 +110,7 @@ export default function AdminManageLearn() {
         fd.append('shortDescription', uploadMeta.shortDescription);
         fd.append('image', uploadMeta.image);
       }
-      const res = await fetch(`${API_URL}/api/learn/upload`, { method: 'POST', body: fd });
+      const res = await apiFetch(`${API_URL}/api/learn/upload`, { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Upload failed');
       setUploadResult({ success: true, message: data.message });

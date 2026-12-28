@@ -1,5 +1,5 @@
 const express = require('express');
-const cors = require('cors');
+const frontendCors = require('./middleware/frontendCors');
 const helmet = require('helmet');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
@@ -31,7 +31,7 @@ mongoose.connect(process.env.MONGO_URI, {
   });
 
 // ✅ Middleware
-app.use(cors());
+app.use(frontendCors(process.env.FRONTEND_URL));
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
   contentSecurityPolicy: false, // handled by frontend

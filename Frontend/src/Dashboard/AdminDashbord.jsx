@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import '../Styles/DashbordStyle/AdminDashbord.css';
@@ -69,10 +70,10 @@ export default function AdminDashboard() {
     setAdmin(stored);
 
     Promise.all([
-      fetch(`${API}/api/auth/users`).then(r => r.json()),
-      fetch(`${API}/api/courses`).then(r => r.json()),
-      fetch(`${API}/api/blogs`).then(r => r.json()),
-      fetch(`${API}/api/enrollments`).then(r => r.json()),
+      apiFetch(`${API}/api/auth/users`).then(r => r.json()),
+      apiFetch(`${API}/api/courses`).then(r => r.json()),
+      apiFetch(`${API}/api/blogs`).then(r => r.json()),
+      apiFetch(`${API}/api/enrollments`).then(r => r.json()),
     ]).then(([users, courses, blogs, enrollments]) => {
       setStats({
         users: users.length,

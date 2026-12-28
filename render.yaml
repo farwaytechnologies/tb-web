@@ -29,6 +29,8 @@ services:
         sync: false
       - key: JWT_SECRET
         sync: false
+      - key: ADMIN_ACCESS_CODE
+        sync: false
       - key: FRONTEND_URL
         sync: false
       - key: EMAIL_HOST

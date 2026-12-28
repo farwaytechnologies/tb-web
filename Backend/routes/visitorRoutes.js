@@ -1,3 +1,4 @@
+const { admin } = require('../middleware/access');
 const express = require("express");
 const router = express.Router();
 const {
@@ -15,8 +16,8 @@ router.post("/track-page", trackPage);
 router.post("/end-session", endSession);
 
 // Visitor analytics
-router.get("/", getAllVisitors);
-router.get("/stats", getVisitorStats);
-router.get("/analytics", getAnalytics);
+router.get("/", admin, getAllVisitors);
+router.get("/stats", admin, getVisitorStats);
+router.get("/analytics", admin, getAnalytics);
 
 module.exports = router;

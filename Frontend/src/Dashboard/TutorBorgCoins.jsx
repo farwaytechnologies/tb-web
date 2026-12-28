@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Coins, ArrowDownCircle, ArrowRightLeft, Clock, CheckCircle, XCircle, AlertCircle, Zap } from 'lucide-react';
@@ -32,7 +33,7 @@ export default function TutorBorgCoins() {
 
   const loadWallet = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/api/borgcoins/wallet/${id}`);
+      const res = await apiFetch(`${API_URL}/api/borgcoins/wallet/${id}`);
       if (res.ok) {
         const data = await res.json();
         setWallet(data.wallet || { borgCoins: 0, totalEarned: 0, totalWithdrawn: 0 });
@@ -54,7 +55,7 @@ export default function TutorBorgCoins() {
     setTransferMsg('');
     setTransferring(true);
     try {
-      const res = await fetch(`${API_URL}/api/borgcoins/transfer`, {
+      const res = await apiFetch(`${API_URL}/api/borgcoins/transfer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ tutorId, pointsToConvert: totalPoints })
@@ -88,7 +89,7 @@ export default function TutorBorgCoins() {
     }
     setSubmitting(true);
     try {
-      const res = await fetch(`${API_URL}/api/borgcoins/withdraw`, {
+      const res = await apiFetch(`${API_URL}/api/borgcoins/withdraw`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ tutorId, borgCoins: coins, paymentMethod: form.paymentMethod, paymentDetails: form.paymentDetails })

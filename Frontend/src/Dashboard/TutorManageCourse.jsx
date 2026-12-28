@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { showToast } from '../Components/Toast';
 import { useNavigate } from 'react-router-dom';
@@ -50,8 +51,8 @@ export default function TutorManageCourse() {
     setLoading(true);
     try {
       const [cRes, eRes] = await Promise.all([
-        fetch(`${API_URL}/api/courses`),
-        fetch(`${API_URL}/api/enrollments`)
+        apiFetch(`${API_URL}/api/courses`),
+        apiFetch(`${API_URL}/api/enrollments/tutor/${encodeURIComponent(tutorName)}`)
       ]);
       const [allCourses, allEnrollments] = await Promise.all([cRes.json(), eRes.json()]);
       const mine = Array.isArray(allCourses)
@@ -64,7 +65,7 @@ export default function TutorManageCourse() {
   };
 
   const enrollCount = (courseId) =>
-    enrollments.filter(e => String(e.courseId) === String(courseId)).length;
+    enrollments.filter(e => String(e.courseId?._id || e.courseId) === String(courseId)).length;
 
   const filtered = courses.filter(c => {
     const q = search.toLowerCase();
@@ -140,7 +141,7 @@ export default function TutorManageCourse() {
       const url = editId ? `${API_URL}/api/courses/${editId}` : `${API_URL}/api/courses`;
       const method = editId ? 'PUT' : 'POST';
       const { _id, __v, createdAt, ...body } = form;
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...body, price, instructor: tutor?.name })
@@ -158,7 +159,7 @@ export default function TutorManageCourse() {
   const handleDelete = async (id, title) => {
     if (!confirm(`Delete "${title}"?`)) return;
     try {
-      await fetch(`${API_URL}/api/courses/${id}`, { method: 'DELETE' });
+      await apiFetch(`${API_URL}/api/courses/${id}`, { method: 'DELETE' });
       setCourses(c => c.filter(x => x._id !== id));
       setMsg({ type: 'ok', text: 'Course deleted.' });
     } catch { setMsg({ type: 'err', text: 'Delete failed.' }); }

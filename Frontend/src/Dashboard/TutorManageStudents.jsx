@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Users, Search, X, CheckCircle, Clock, XCircle, Award } from 'lucide-react';
@@ -16,7 +17,7 @@ export default function TutorManageStudents() {
     const stored = JSON.parse(localStorage.getItem('user') || 'null');
     if (!stored || stored.role !== 'tutor') { navigate('/login'); return; }
 
-    fetch(`${API_URL}/api/enrollments/tutor/${encodeURIComponent(stored.name)}`)
+    apiFetch(`${API_URL}/api/enrollments/tutor/${encodeURIComponent(stored.name)}`)
       .then(r => r.json())
       .then(data => { if (Array.isArray(data)) setEnrollments(data); })
       .catch(() => {})
@@ -26,7 +27,7 @@ export default function TutorManageStudents() {
   const handleComplete = async (id) => {
     if (!window.confirm('Mark this enrollment as completed and issue a certificate?')) return;
     try {
-      const res = await fetch(`${API_URL}/api/enrollments/${id}/complete`, { method: 'PATCH' });
+      const res = await apiFetch(`${API_URL}/api/enrollments/${id}/complete`, { method: 'PATCH' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed');
       setEnrollments(prev => prev.map(e => e._id === id ? { ...e, completed: true, completedAt: data.enrollment.completedAt, certificateId: data.enrollment.certificateId } : e));

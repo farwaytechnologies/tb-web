@@ -1,3 +1,4 @@
+const { admin } = require('../middleware/access');
 const express = require('express');
 const router = express.Router();
 const {
@@ -9,7 +10,7 @@ const {
 
 router.get('/', getAllJobs);
 router.get('/:id', getJobById);
-router.post('/', createJob);
-router.delete('/:id', deleteJob);
+router.post('/', admin, createJob);
+router.delete('/:id', admin, deleteJob);
 
 module.exports = router;

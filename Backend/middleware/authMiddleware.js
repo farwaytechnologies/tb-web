@@ -12,6 +12,7 @@ exports.authenticateAdmin = async (req, res, next) => {
     const user = await User.findById(decoded.id);
     if (!user || user.role !== 'admin')
       return res.status(403).json({ message: 'Access denied. Admin only.' });
+    if (user.isBanned) return res.sendStatus(403);
     req.user = user;
     next();
   } catch {
@@ -30,6 +31,7 @@ exports.authenticateUser = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.id).select('-password');
     if (!user) return res.status(401).json({ message: 'User not found.' });
+    if (user.isBanned) return res.sendStatus(403);
     req.user = user;
     next();
   } catch (err) {
@@ -51,6 +53,7 @@ exports.authenticateSalesExecutive = async (req, res, next) => {
     const user = await User.findById(decoded.id);
     if (!user || (user.role !== 'sales_executive' && user.role !== 'admin'))
       return res.status(403).json({ message: 'Access denied. Sales Executive only.' });
+    if (user.isBanned) return res.sendStatus(403);
     req.user = user;
     next();
   } catch {

@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
@@ -27,14 +28,14 @@ export default function CourseDetail() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    fetch(`${API_URL}/api/courses/${id}`)
+    apiFetch(`${API_URL}/api/courses/${id}`)
       .then(r => { if (!r.ok) throw new Error('Not found'); return r.json(); })
       .then(data => {
         setCourse(data);
         setLoading(false);
         const user = JSON.parse(localStorage.getItem('user') || 'null');
         if (user) {
-          fetch(`${API_URL}/api/enrollments/user/${user._id || user.id}`)
+          apiFetch(`${API_URL}/api/enrollments/user/${user._id || user.id}`)
             .then(r => r.json())
             .then(list => {
               if (Array.isArray(list))

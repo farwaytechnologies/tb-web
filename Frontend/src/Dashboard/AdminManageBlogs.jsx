@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { showToast } from '../Components/Toast';
@@ -36,7 +37,7 @@ export default function AdminManageBlogs() {
   }, [navigate]);
 
   const fetchBlogs = () =>
-    fetch(`${API_URL}/api/blogs`)
+    apiFetch(`${API_URL}/api/blogs`)
       .then(r => r.json())
       .then(d => { setBlogs(Array.isArray(d) ? d : []); setLoading(false); })
       .catch(() => setLoading(false));
@@ -66,7 +67,7 @@ export default function AdminManageBlogs() {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this blog?')) return;
-    await fetch(`${API_URL}/api/blogs/${id}`, { method: 'DELETE' });
+    await apiFetch(`${API_URL}/api/blogs/${id}`, { method: 'DELETE' });
     setBlogs(prev => prev.filter(b => b._id !== id));
     showToast('Blog post deleted.', 'ok');
   };
@@ -76,7 +77,7 @@ export default function AdminManageBlogs() {
     setSaving(true);
     const method = editId ? 'PUT' : 'POST';
     const url = editId ? `${API_URL}/api/blogs/${editId}` : `${API_URL}/api/blogs`;
-    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+    const res = await apiFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
     setSaving(false);
     if (!res.ok) return showToast('Save failed. Please try again.', 'err');
     showToast(editId ? 'Blog post updated successfully.' : 'New blog post has been successfully published!', 'ok');

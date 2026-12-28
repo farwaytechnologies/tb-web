@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -36,7 +37,7 @@ export default function AdminManageRewards() {
   const fetchAll = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/rewards/admin/all`);
+      const res = await apiFetch(`${API_URL}/api/rewards/admin/all`);
       const data = await res.json();
       setTutors(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -61,7 +62,7 @@ export default function AdminManageRewards() {
     if (!val || val <= 0) return;
     const bonus = positive ? val : -val;
     try {
-      await fetch(`${API_URL}/api/rewards/admin/bonus/${modal.tutor.tutorId}`, {
+      await apiFetch(`${API_URL}/api/rewards/admin/bonus/${modal.tutor.tutorId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ bonus, reason: bonusReason || (positive ? 'Admin bonus' : 'Admin deduction') })
@@ -75,7 +76,7 @@ export default function AdminManageRewards() {
 
   const handleReset = async () => {
     try {
-      await fetch(`${API_URL}/api/rewards/admin/reset/${modal.tutor.tutorId}`, { method: 'DELETE' });
+      await apiFetch(`${API_URL}/api/rewards/admin/reset/${modal.tutor.tutorId}`, { method: 'DELETE' });
       setActionMsg(`Bonus points reset for ${modal.tutor.name}`);
       setModal(null);
       fetchAll();

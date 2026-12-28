@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Plus, Trash2, Save, Loader, CheckCircle, AlertCircle } from 'lucide-react';
@@ -16,7 +17,7 @@ export default function SupportCms() {
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/support`);
+      const res = await apiFetch(`${API_URL}/api/support`);
       const data = await res.json();
       setCategories(Array.isArray(data) ? data : []);
     } catch { setMsg({ type: 'err', text: 'Failed to load categories.' }); }
@@ -32,7 +33,7 @@ export default function SupportCms() {
     try {
       const url = editingId ? `${API_URL}/api/support/${editingId}` : `${API_URL}/api/support`;
       const method = editingId ? 'PUT' : 'POST';
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form)
@@ -56,7 +57,7 @@ export default function SupportCms() {
   const handleDelete = async (id) => {
     if (!confirm('Delete this category?')) return;
     try {
-      await fetch(`${API_URL}/api/support/${id}`, { method: 'DELETE' });
+      await apiFetch(`${API_URL}/api/support/${id}`, { method: 'DELETE' });
       fetchCategories();
     } catch { setMsg({ type: 'err', text: 'Delete failed.' }); }
   };

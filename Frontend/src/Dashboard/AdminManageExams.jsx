@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ClipboardList, Plus, Trash2, Edit2, X, Save, ChevronDown, ChevronUp } from 'lucide-react';
@@ -25,7 +26,7 @@ export default function AdminManageExams() {
   }, [navigate]);
 
   const fetchExams = () => {
-    fetch(`${API_URL}/api/exams/manage`)
+    apiFetch(`${API_URL}/api/exams/manage`)
       .then(r => r.json())
       .then(d => { setExams(Array.isArray(d) ? d : []); setLoading(false); })
       .catch(() => setLoading(false));
@@ -40,7 +41,7 @@ export default function AdminManageExams() {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this exam?')) return;
-    await fetch(`${API_URL}/api/exams/${id}`, { method: 'DELETE' });
+    await apiFetch(`${API_URL}/api/exams/${id}`, { method: 'DELETE' });
     setExams(prev => prev.filter(e => e._id !== id));
   };
 
@@ -53,7 +54,7 @@ export default function AdminManageExams() {
     setSaving(true);
     const method = editing ? 'PUT' : 'POST';
     const url = editing ? `${API_URL}/api/exams/${editing}` : `${API_URL}/api/exams`;
-    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+    const res = await apiFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
     const data = await res.json();
     setSaving(false);
     if (!res.ok) return alert(data.error || 'Save failed');

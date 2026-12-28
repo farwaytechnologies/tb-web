@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import '../Styles/DashbordStyle/AdminViewApplications.css';
 
@@ -18,7 +19,7 @@ const AdminViewApplications = () => {
 
   const fetchApplications = async () => {
     try {
-      const res = await fetch(`${API}/api/applications`, { headers: adminHeaders() });
+      const res = await apiFetch(`${API}/api/applications`, { headers: adminHeaders() });
       if (!res.ok) throw new Error();
       const data = await res.json();
       setApplications(data);
@@ -32,7 +33,7 @@ const AdminViewApplications = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this application?')) return;
     try {
-      const res = await fetch(`${API}/api/applications/${id}`, { method: 'DELETE', headers: adminHeaders() });
+      const res = await apiFetch(`${API}/api/applications/${id}`, { method: 'DELETE', headers: adminHeaders() });
       if (!res.ok) throw new Error();
       setApplications(prev => prev.filter(a => a._id !== id));
       showToast('Application deleted');
@@ -46,7 +47,7 @@ const AdminViewApplications = () => {
     try {
       const name = url.slice('/uploads/resumes/'.length);
       if (!url.startsWith('/uploads/resumes/') || !name || /[/\\]/.test(name)) throw new Error();
-      const response = await fetch(`${API}/uploads/resumes/${encodeURIComponent(name)}`, {
+      const response = await apiFetch(`${API}/uploads/resumes/${encodeURIComponent(name)}`, {
         headers: adminHeaders(), redirect: 'error',
       });
       if (!response.ok) throw new Error();

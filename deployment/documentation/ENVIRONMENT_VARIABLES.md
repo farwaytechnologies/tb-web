@@ -17,6 +17,7 @@ Only public values in Pages. During the pilot supply the backend variables marke
 |PORT|Oracle systemd|Unit default|8000 internal|8000; do not override in api.env|
 |MONGO_URI|Oracle DB secret|Yes|Existing verified TLS database|Authorized isolated test DB|
 |JWT_SECRET|Oracle signing secret|Yes|Owner-managed key|Independent strong test key|
+|ADMIN_ACCESS_CODE|Backend only, never a Vite variable|Admin sign-in and code-based signup|Separate owner-managed secret|Set a fresh random code privately in Render before deploying the access changes. Never reuse the old client code.|
 |RAZORPAY_KEY_ID|Backend merchant ID|Payments|Approved merchant|Omit for pilot|
 |RAZORPAY_KEY_SECRET|Backend payment secret|Payments|Live secret|Omit for pilot|
 |EMAIL_HOST|Oracle SMTP host|Reset mail|Approved relay|Sandbox relay|
@@ -24,7 +25,7 @@ Only public values in Pages. During the pilot supply the backend variables marke
 |EMAIL_USER|Oracle mail login|Reset mail|Sender account|Sandbox login|
 |EMAIL_PASS|Oracle mail password|Reset mail|Private app password|Sandbox password|
 |EMAIL_FROM|Oracle sender|Optional; set explicitly|Verified sender|Test sender|
-|FRONTEND_URL|Oracle reset link origin|Reset mail|https://learn.techborg.in|Stable staging Pages origin / local port 5173|
+|FRONTEND_URL|Allowed browser origin and reset link origin|Yes|https://learn.techborg.in|https://techborg-learn-staging.pages.dev or http://localhost:5173 locally; no trailing slash|
 |OCI_STAGING_HOST|GitHub environment variable|Automated staging|Never|Assigned SSH host|
 |OCI_STAGING_SSH_KEY|GitHub secret|Automated staging|Never|Dedicated staging private key|
 |OCI_STAGING_KNOWN_HOSTS|GitHub secret|Automated staging|Never|Pinned verified SSH host entry|

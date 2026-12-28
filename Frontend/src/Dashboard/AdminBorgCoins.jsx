@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import React, { useEffect, useState } from 'react';
 import { showToast } from '../Components/Toast';
 import { useNavigate } from 'react-router-dom';
@@ -31,8 +32,8 @@ export default function AdminBorgCoins() {
     setLoading(true);
     try {
       const [wRes, sRes] = await Promise.all([
-        fetch(`${API_URL}/api/borgcoins/admin/withdrawals`),
-        fetch(`${API_URL}/api/borgcoins/admin/settings`)
+        apiFetch(`${API_URL}/api/borgcoins/admin/withdrawals`),
+        apiFetch(`${API_URL}/api/borgcoins/admin/settings`)
       ]);
       const wData = await wRes.json();
       const sData = await sRes.json();
@@ -55,7 +56,7 @@ export default function AdminBorgCoins() {
 
   const handleResolve = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/borgcoins/admin/withdrawal/${modal.withdrawal._id}`, {
+      const res = await apiFetch(`${API_URL}/api/borgcoins/admin/withdrawal/${modal.withdrawal._id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: modal.action === 'approve' ? 'approved' : 'rejected', adminNote })
@@ -70,7 +71,7 @@ export default function AdminBorgCoins() {
 
   const handleSaveSettings = async () => {
     try {
-      await fetch(`${API_URL}/api/borgcoins/admin/settings`, {
+      await apiFetch(`${API_URL}/api/borgcoins/admin/settings`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settingsForm)

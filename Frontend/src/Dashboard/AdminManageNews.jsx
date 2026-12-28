@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { Plus, X, Edit2, Trash2, Newspaper, Search, Calendar, Tag, Image } from 'lucide-react';
 import '../Styles/DashbordStyle/AdminManageNews.css';
@@ -26,7 +27,7 @@ export default function AdminManageNews() {
 
   const fetchNews = () => {
     setLoading(true);
-    fetch(`${API_URL}/api/news`)
+    apiFetch(`${API_URL}/api/news`)
       .then(r => r.json())
       .then(d => { setNews(Array.isArray(d) ? d : []); setLoading(false); })
       .catch(() => setLoading(false));
@@ -47,7 +48,7 @@ export default function AdminManageNews() {
     const method = editId ? 'PUT' : 'POST';
     const url = editId ? `${API_URL}/api/news/${editId}` : `${API_URL}/api/news`;
     try {
-      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+      const res = await apiFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
       if (!res.ok) throw new Error('Failed to save');
       fetchNews(); closeModal();
     } catch (err) { setError(err.message); }
@@ -56,7 +57,7 @@ export default function AdminManageNews() {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this news item?')) return;
-    await fetch(`${API_URL}/api/news/${id}`, { method: 'DELETE' });
+    await apiFetch(`${API_URL}/api/news/${id}`, { method: 'DELETE' });
     setNews(prev => prev.filter(n => n._id !== id));
   };
 

@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, Download, Eye, X } from 'lucide-react';
@@ -15,7 +16,7 @@ export default function Invoice() {
     const user = JSON.parse(localStorage.getItem('user') || 'null');
     if (!user) { navigate('/login'); return; }
     const uid = user._id || user.id;
-    fetch(`${API_URL}/api/invoices/user/${uid}`)
+    apiFetch(`${API_URL}/api/invoices/user/${uid}`)
       .then(r => r.json())
       .then(data => { if (Array.isArray(data)) setInvoices(data); })
       .catch(() => {})

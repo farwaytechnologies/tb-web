@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import '../Styles/DashbordStyle/AdminManageInvoices.css';
 
@@ -19,7 +20,7 @@ const AdminManageInvoices = () => {
   const [selected, setSelected] = useState(null);
 
   useEffect(() => {
-    fetch(`${API}/api/invoices`)
+    apiFetch(`${API}/api/invoices`)
       .then(r => { if (!r.ok) throw new Error(); return r.json(); })
       .then(data => { setInvoices(data); setFiltered(data); })
       .catch(() => setError('Failed to load invoices.'))

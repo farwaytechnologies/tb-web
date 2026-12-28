@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { Briefcase, Trash2, Plus, X, CheckCircle, AlertCircle, Search, Eye, EyeOff } from 'lucide-react';
 import '../Styles/DashbordStyle/AdminManageAdmin.css'; // reuse same styles
@@ -21,7 +22,7 @@ export default function AdminManageSalesReps() {
 
   const fetchReps = () => {
     setLoading(true);
-    fetch(`${API}/api/auth/users`)
+    apiFetch(`${API}/api/auth/users`)
       .then(r => r.ok ? r.json() : [])
       .then(data => setReps(data.filter(u => u.role === 'sales_executive')))
       .catch(() => setReps([]))
@@ -33,7 +34,7 @@ export default function AdminManageSalesReps() {
   const handleDelete = async (id, name) => {
     if (!window.confirm(`Delete sales rep "${name}"? This cannot be undone.`)) return;
     try {
-      const res = await fetch(`${API}/api/auth/delete/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`${API}/api/auth/delete/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       showToast('ok', `"${name}" deleted.`);
       fetchReps();
@@ -46,7 +47,7 @@ export default function AdminManageSalesReps() {
     e.preventDefault();
     setAdding(true);
     try {
-      const res = await fetch(`${API}/api/auth/register`, {
+      const res = await apiFetch(`${API}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, role: 'sales_executive' }),

@@ -1,3 +1,4 @@
+const { registration, owner, user, roles, admin } = require('../middleware/access');
 const express = require('express');
 const router = express.Router();
 const {
@@ -11,27 +12,27 @@ const {
 const { authLimiter } = require('../middleware/security');
 
 // Public (rate limited)
-router.post('/register', authLimiter, register);
+router.post('/register', authLimiter, registration, register);
 router.post('/login',    authLimiter, login);
-router.post('/forgot-password', forgotPassword);
-router.post('/reset-password',  resetPassword);
+router.post('/forgot-password', authLimiter, forgotPassword);
+router.post('/reset-password',  authLimiter, resetPassword);
 
 // Profile
-router.put('/update/:id', updateUser);
-router.put('/settings/:id', updateSettings);
-router.post('/change-password', changePassword);
-router.delete('/delete/:id', deleteAccount);
+router.put('/update/:id', owner('id'), updateUser);
+router.put('/settings/:id', owner('id'), updateSettings);
+router.post('/change-password', user, changePassword);
+router.delete('/delete/:id', owner('id'), deleteAccount);
 
 // Admin
-router.get('/users', getAllUsers);
-router.post('/create-referral-account', createReferralAccount);
+router.get('/users', roles('admin', 'sales_executive'), getAllUsers);
+router.post('/create-referral-account', admin, createReferralAccount);
 
 // Bank details (tutors)
-router.get('/bank/:id', getBankDetails);
-router.put('/bank/:id', updateBankDetails);
+router.get('/bank/:id', owner('id'), getBankDetails);
+router.put('/bank/:id', owner('id'), updateBankDetails);
 
 // Ban / Unban
-router.put('/ban/:id', banUser);
-router.put('/unban/:id', unbanUser);
+router.put('/ban/:id', admin, banUser);
+router.put('/unban/:id', admin, unbanUser);
 
 module.exports = router;

@@ -1,3 +1,4 @@
+const { admin } = require('../middleware/access');
 const express = require('express');
 const router = express.Router();
 const {
@@ -10,9 +11,9 @@ const {
 router.get('/', getHomeContent);
 
 // POST - create or update home content
-router.post('/update', updateHomeContent);
+router.post('/update', admin, updateHomeContent);
 
 // DELETE - remove home content
-router.delete('/delete', deleteHomeContent);
+router.delete('/delete', admin, deleteHomeContent);
 
 module.exports = router;

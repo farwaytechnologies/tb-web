@@ -1,3 +1,4 @@
+const { admin } = require('../middleware/access');
 const express = require('express');
 const router = express.Router();
 const {
@@ -15,12 +16,12 @@ router.get('/', getAllNews);
 router.get('/:id', getNewsById);
 
 // ✅ POST new news
-router.post('/', addNews);
+router.post('/', admin, addNews);
 
 // ✅ PUT update news by ID
-router.put('/:id', updateNews);
+router.put('/:id', admin, updateNews);
 
 // ✅ DELETE news by ID
-router.delete('/:id', deleteNews);
+router.delete('/:id', admin, deleteNews);
 
 module.exports = router;

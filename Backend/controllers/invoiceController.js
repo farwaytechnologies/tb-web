@@ -82,6 +82,8 @@ exports.getInvoiceById = async (req, res) => {
   try {
     const invoice = await Invoice.findById(req.params.id);
     if (!invoice) return res.status(404).json({ error: 'Invoice not found.' });
+    if (req.user.role !== 'admin' && String(invoice.userId) !== String(req.user._id))
+      return res.sendStatus(403);
     res.json(invoice);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch invoice.' });

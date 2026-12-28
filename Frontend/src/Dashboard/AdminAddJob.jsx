@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useState, useEffect } from 'react';
 import '../Styles/DashbordStyle/AdminAddJob.css';
 
@@ -20,7 +21,7 @@ const AdminAddJob = () => {
 
   const fetchJobs = async () => {
     try {
-      const res = await fetch(`${API}/api/jobs`);
+      const res = await apiFetch(`${API}/api/jobs`);
       const data = await res.json();
       setJobs(data);
     } catch { showToast('Failed to load jobs', 'error'); }
@@ -33,7 +34,7 @@ const AdminAddJob = () => {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch(`${API}/api/jobs`, {
+      const res = await apiFetch(`${API}/api/jobs`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
@@ -50,7 +51,7 @@ const AdminAddJob = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this job?')) return;
     try {
-      const res = await fetch(`${API}/api/jobs/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`${API}/api/jobs/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       showToast('Job deleted');
       setJobs(prev => prev.filter(j => j._id !== id));

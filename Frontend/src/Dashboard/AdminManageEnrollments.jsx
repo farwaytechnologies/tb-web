@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { Users, Search, X, Download, CheckCircle, XCircle, Clock, Trash2, Award, Copy, Check } from 'lucide-react';
 import '../Styles/DashbordStyle/AdminManageEnrollments.css';
@@ -14,7 +15,7 @@ export default function AdminManageEnrollments() {
   const fetchEnrollments = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/enrollments`);
+      const res = await apiFetch(`${API_URL}/api/enrollments`);
       const data = await res.json();
       if (Array.isArray(data)) setEnrollments(data);
     } catch (err) {
@@ -26,7 +27,7 @@ export default function AdminManageEnrollments() {
 
   const updateStatus = async (id, status) => {
     try {
-      await fetch(`${API_URL}/api/enrollments/${id}/status`, {
+      await apiFetch(`${API_URL}/api/enrollments/${id}/status`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
@@ -38,14 +39,14 @@ export default function AdminManageEnrollments() {
   const deleteEnrollment = async (id) => {
     if (!window.confirm('Delete this enrollment?')) return;
     try {
-      await fetch(`${API_URL}/api/enrollments/${id}`, { method: 'DELETE' });
+      await apiFetch(`${API_URL}/api/enrollments/${id}`, { method: 'DELETE' });
       setEnrollments(e => e.filter(x => x._id !== id));
     } catch (err) { console.error(err); }
   };
 
   const markComplete = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/api/enrollments/${id}/complete`, { method: 'PATCH' });
+      const res = await apiFetch(`${API_URL}/api/enrollments/${id}/complete`, { method: 'PATCH' });
       if (res.ok) fetchEnrollments();
     } catch (err) { console.error(err); }
   };

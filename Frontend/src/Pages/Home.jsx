@@ -61,7 +61,7 @@ export default function Home() {
       try {
         const [homeRes, usersRes, coursesRes] = await Promise.all([
           fetch(`${API}/api/home`),
-          fetch(`${API}/api/auth/users`),
+          fetch(`${API}/api/about/stats`),
           fetch(`${API}/api/courses`),
         ]);
         const [homeData, usersData, coursesData] = await Promise.all([
@@ -71,8 +71,8 @@ export default function Home() {
         ]);
         if (homeData) setHomeContent(homeData);
         setStats({
-          totalStudents: Array.isArray(usersData) ? usersData.filter(u => u.role === 'student').length : 0,
-          totalTutors: Array.isArray(usersData) ? usersData.filter(u => u.role === 'tutor').length : 0,
+          totalStudents: usersData.totalStudents ?? 0,
+          totalTutors: usersData.totalTutors ?? 0,
           totalCourses: Array.isArray(coursesData) ? coursesData.length : 0,
           successRate: '98%',
         });

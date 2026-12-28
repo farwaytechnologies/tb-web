@@ -166,6 +166,8 @@ exports.completeEnrollment = async (req, res) => {
     const enrollment = await Enrollment.findById(req.params.id)
       .populate('courseId', 'title instructor');
     if (!enrollment) return res.status(404).json({ error: 'Enrollment not found' });
+    if (req.user.role !== 'admin' && enrollment.courseId?.instructor !== req.user.name)
+      return res.sendStatus(403);
     if (enrollment.completed) return res.status(400).json({ error: 'Already completed' });
 
     const certId = 'CERT-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6).toUpperCase();
@@ -216,6 +218,7 @@ exports.getUserCertificates = async (req, res) => {
 exports.verifyCertificate = async (req, res) => {
   try {
     const enrollment = await Enrollment.findOne({ certificateId: req.params.certId, completed: true })
+      .select('certificateId completed completedAt fullName courseId userId')
       .populate('courseId', 'title instructor image level duration')
       .populate('userId', 'name');
     if (!enrollment) return res.status(404).json({ error: 'Certificate not found or invalid.' });

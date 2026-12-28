@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { showToast } from '../Components/Toast';
 import { useNavigate } from 'react-router-dom';
@@ -45,8 +46,8 @@ export default function AdminManageCourse() {
     setLoading(true);
     try {
       const [cRes, eRes] = await Promise.all([
-        fetch(`${API_URL}/api/courses`),
-        fetch(`${API_URL}/api/enrollments`)
+        apiFetch(`${API_URL}/api/courses`),
+        apiFetch(`${API_URL}/api/enrollments`)
       ]);
       const [c, e] = await Promise.all([cRes.json(), eRes.json()]);
       setCourses(Array.isArray(c) ? c : []);
@@ -141,7 +142,7 @@ export default function AdminManageCourse() {
       const url = editId ? `${API_URL}/api/courses/${editId}` : `${API_URL}/api/courses`;
       const method = editId ? 'PUT' : 'POST';
       const { _id, __v, createdAt, ...body } = form;
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...body, price })
@@ -159,7 +160,7 @@ export default function AdminManageCourse() {
   const handleDelete = async (id, title) => {
     if (!confirm(`Delete "${title}"?`)) return;
     try {
-      await fetch(`${API_URL}/api/courses/${id}`, { method: 'DELETE' });
+      await apiFetch(`${API_URL}/api/courses/${id}`, { method: 'DELETE' });
       setCourses(c => c.filter(x => x._id !== id));
       showToast(`Course "${title}" has been deleted.`, 'ok');
     } catch { showToast('Delete failed.', 'err'); }

@@ -1,3 +1,4 @@
+const { admin, content } = require('../middleware/access');
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
@@ -29,13 +30,13 @@ const upload = multer({
 });
 
 // Upload route (before /:id to avoid conflict)
-router.post('/upload', upload.single('file'), uploadCourse);
+router.post('/upload', admin, upload.single('file'), uploadCourse);
 
 // Standard CRUD
-router.post('/', createLanguage);
+router.post('/', content('createdBy'), createLanguage);
 router.get('/', getAllLanguages);
 router.get('/:id', getLanguageById);
-router.put('/:id', updateLanguage);
-router.delete('/:id', deleteLanguage);
+router.put('/:id', content('createdBy'), updateLanguage);
+router.delete('/:id', content('createdBy'), deleteLanguage);
 
 module.exports = router;

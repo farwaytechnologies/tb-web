@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -52,7 +53,7 @@ export default function Navbar() {
 
   /* notifications */
   useEffect(() => {
-    fetch(`${API}/api/notifications`)
+    apiFetch(`${API}/api/notifications`)
       .then(r => r.ok ? r.json() : [])
       .then(d => {
         if (!Array.isArray(d)) { setNotifCount(0); return; }

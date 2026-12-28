@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import React, { useEffect, useState } from 'react';
 import '../Styles/DashbordStyle/AdminManageNotifications.css';
 
@@ -19,7 +20,7 @@ export default function AdminManageNotifications() {
 
   const fetchNotifications = async () => {
     try {
-      const res = await fetch(`${API}/api/notifications/stats`);
+      const res = await apiFetch(`${API}/api/notifications/stats`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       setNotifications(data);
@@ -39,7 +40,7 @@ export default function AdminManageNotifications() {
     }
     setSubmitting(true);
     try {
-      const res = await fetch(`${API}/api/notifications`, {
+      const res = await apiFetch(`${API}/api/notifications`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -60,7 +61,7 @@ export default function AdminManageNotifications() {
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this notification?')) return;
     try {
-      const res = await fetch(`${API}/api/notifications/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`${API}/api/notifications/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       setNotifications(prev => prev.filter(n => n._id !== id));

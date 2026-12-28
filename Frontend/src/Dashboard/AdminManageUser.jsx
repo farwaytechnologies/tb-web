@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState, useMemo } from 'react';
 import { Users, Trash2, Search, CheckCircle, AlertCircle, Eye, X, ShieldOff, ShieldCheck, GraduationCap, UserCog } from 'lucide-react';
 import '../Styles/DashbordStyle/AdminManageUser.css';
@@ -25,7 +26,7 @@ export default function AdminManageUser() {
 
   const fetchUsers = () => {
     setLoading(true);
-    fetch(`${API}/api/auth/users`)
+    apiFetch(`${API}/api/auth/users`)
       .then(r => r.json())
       .then(setUsers)
       .catch(() => showToast('err', 'Failed to fetch users.'))
@@ -37,7 +38,7 @@ export default function AdminManageUser() {
   const handleDelete = async (id, name) => {
     if (!window.confirm(`Delete user "${name}"? This cannot be undone.`)) return;
     try {
-      const res = await fetch(`${API}/api/auth/delete/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`${API}/api/auth/delete/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       showToast('ok', `"${name}" deleted.`);
       setSelected(null);
@@ -51,7 +52,7 @@ export default function AdminManageUser() {
     const endpoint = user.isBanned ? 'unban' : 'ban';
     const reason = !user.isBanned ? (window.prompt('Reason for ban (optional):') ?? '') : '';
     try {
-      const res = await fetch(`${API}/api/auth/${endpoint}/${user._id}`, {
+      const res = await apiFetch(`${API}/api/auth/${endpoint}/${user._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason }),

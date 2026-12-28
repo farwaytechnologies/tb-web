@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState, useCallback } from 'react';
 import {
   Shield, AlertTriangle, Ban, Activity, Globe, Cpu,
@@ -42,7 +43,7 @@ export default function AdminSecurityDashboard() {
 
   const fetchStats = useCallback(async () => {
     try {
-      const res = await fetch(`${API}/api/security/stats`, { headers: authHeader() });
+      const res = await apiFetch(`${API}/api/security/stats`, { headers: authHeader() });
       if (res.ok) setStats(await res.json());
     } catch { /* silent */ }
   }, []);
@@ -53,7 +54,7 @@ export default function AdminSecurityDashboard() {
       if (filter.event)    params.set('event',    filter.event);
       if (filter.severity) params.set('severity', filter.severity);
       if (filter.ip)       params.set('ip',       filter.ip);
-      const res = await fetch(`${API}/api/security/logs?${params}`, { headers: authHeader() });
+      const res = await apiFetch(`${API}/api/security/logs?${params}`, { headers: authHeader() });
       if (res.ok) setLogs(await res.json());
     } catch { /* silent */ }
   }, [filter]);
@@ -70,7 +71,7 @@ export default function AdminSecurityDashboard() {
     if (!window.confirm('Clear logs older than 30 days?')) return;
     setClearing(true);
     try {
-      const res = await fetch(`${API}/api/security/logs`, { method: 'DELETE', headers: authHeader() });
+      const res = await apiFetch(`${API}/api/security/logs`, { method: 'DELETE', headers: authHeader() });
       const d = await res.json();
       showToast('ok', d.message || 'Logs cleared.');
       load();
@@ -80,7 +81,7 @@ export default function AdminSecurityDashboard() {
 
   const handleSeedTest = async () => {
     try {
-      const res = await fetch(`${API}/api/security/test`, { method: 'POST', headers: authHeader() });
+      const res = await apiFetch(`${API}/api/security/test`, { method: 'POST', headers: authHeader() });
       const d = await res.json();
       showToast('ok', d.message || 'Test log created.');
       load();

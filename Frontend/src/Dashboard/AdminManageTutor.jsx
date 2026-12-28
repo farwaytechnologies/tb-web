@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import {
   Users, Trash2, X, CreditCard, Mail,
@@ -28,7 +29,7 @@ export default function AdminManageTutor() {
 
   const fetchTutors = () => {
     setLoading(true);
-    fetch(`${API}/api/auth/users`)
+    apiFetch(`${API}/api/auth/users`)
       .then(r => r.ok ? r.json() : [])
       .then(data => setTutors(data.filter(u => u.role === 'tutor')))
       .catch(() => setTutors([]))
@@ -40,7 +41,7 @@ export default function AdminManageTutor() {
   const handleDelete = async (id, name) => {
     if (!window.confirm(`Delete tutor "${name}"? This cannot be undone.`)) return;
     try {
-      const res = await fetch(`${API}/api/auth/delete/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`${API}/api/auth/delete/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       showToast('ok', 'Tutor deleted.');
       fetchTutors();
@@ -54,7 +55,7 @@ export default function AdminManageTutor() {
     setBankData(null);
     setBankLoading(true);
     try {
-      const res = await fetch(`${API}/api/auth/bank/${tutor._id}`);
+      const res = await apiFetch(`${API}/api/auth/bank/${tutor._id}`);
       setBankData(res.ok ? await res.json() : {});
     } catch {
       setBankData({});
@@ -67,7 +68,7 @@ export default function AdminManageTutor() {
     if (!banTarget) return;
     setBanLoading(true);
     try {
-      const res = await fetch(`${API}/api/auth/ban/${banTarget._id}`, {
+      const res = await apiFetch(`${API}/api/auth/ban/${banTarget._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason: banReason.trim() || 'Banned by admin' }),
@@ -86,7 +87,7 @@ export default function AdminManageTutor() {
 
   const handleUnban = async (tutor) => {
     try {
-      const res = await fetch(`${API}/api/auth/unban/${tutor._id}`, { method: 'PUT' });
+      const res = await apiFetch(`${API}/api/auth/unban/${tutor._id}`, { method: 'PUT' });
       if (!res.ok) throw new Error();
       showToast('ok', `${tutor.name} has been unbanned.`);
       fetchTutors();

@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Trophy, Star, Zap, BookOpen, FileText, Users, Award, Coins, GitBranch } from 'lucide-react';
@@ -45,8 +46,8 @@ export default function TutorRewards() {
     const load = async () => {
       try {
         const [rewardRes, lbRes] = await Promise.all([
-          fetch(`${API_URL}/api/rewards/tutor/${stored._id}`),
-          fetch(`${API_URL}/api/rewards/leaderboard`)
+          apiFetch(`${API_URL}/api/rewards/tutor/${stored._id}`),
+          apiFetch(`${API_URL}/api/rewards/leaderboard`)
         ]);
 
         if (rewardRes.ok) {

@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, Award, LifeBuoy, UserCircle, Clock, CheckCircle, TrendingUp, ChevronRight, XCircle, Copy, Users, Gift } from 'lucide-react';
@@ -26,11 +27,11 @@ export default function UserDashboard() {
     const uid = stored._id || stored.id;
 
     Promise.all([
-      fetch(`${API}/api/enrollments/user/${uid}`).then(r => r.json()),
-      fetch(`${API}/api/enrollments/certificates/${uid}`).then(r => r.json()).catch(() => []),
-      fetch(`${API}/api/progress/${uid}`).then(r => r.json()).catch(() => []),
-      fetch(`${API}/api/student-rewards/${uid}`).then(r => r.json()).catch(() => null),
-      fetch(`${API}/api/referral/${uid}`).then(r => r.json()).catch(() => null),
+      apiFetch(`${API}/api/enrollments/user/${uid}`).then(r => r.json()),
+      apiFetch(`${API}/api/enrollments/certificates/${uid}`).then(r => r.json()).catch(() => []),
+      apiFetch(`${API}/api/progress/${uid}`).then(r => r.json()).catch(() => []),
+      apiFetch(`${API}/api/student-rewards/${uid}`).then(r => r.json()).catch(() => null),
+      apiFetch(`${API}/api/referral/${uid}`).then(r => r.json()).catch(() => null),
     ]).then(([enrData, certData, progData, rewardData, referralData]) => {
       if (Array.isArray(enrData)) setEnrollments(enrData);
       if (Array.isArray(certData)) setCertificates(certData);

@@ -35,7 +35,8 @@ exports.getCourseById = async (req, res) => {
 // Delete a course
 exports.deleteCourse = async (req, res) => {
   try {
-    await Course.findByIdAndDelete(req.params.id);
+    const deleted = await Course.findOneAndDelete({ _id: req.params.id, ...req.contentScope });
+    if (!deleted) return res.sendStatus(404);
     res.json({ message: 'Course deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -44,9 +45,9 @@ exports.deleteCourse = async (req, res) => {
 // Update a course
 exports.updateCourse = async (req, res) => {
   try {
-    const course = await Course.findByIdAndUpdate(
-      req.params.id,
-      req.body,
+    const course = await Course.findOneAndUpdate(
+      { _id: req.params.id, ...req.contentScope },
+      { $set: req.body },
       { new: true, runValidators: true }
     );
     if (!course) return res.status(404).json({ message: 'Course not found' });

@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Users, Gift, TrendingUp, Search, Copy, Check, X, Crown, Plus, Eye, EyeOff } from 'lucide-react';
@@ -25,7 +26,7 @@ export default function AdminReferralTracking() {
   useEffect(() => {
     const admin = JSON.parse(localStorage.getItem('user') || 'null');
     if (!admin || admin.role !== 'admin') { navigate('/admin-login'); return; }
-    fetch(`${API}/api/referral/admin/all`)
+    apiFetch(`${API}/api/referral/admin/all`)
       .then(r => r.json()).then(d => setUsers(Array.isArray(d) ? d : []))
       .catch(() => {}).finally(() => setLoading(false));
   }, [navigate]);
@@ -42,7 +43,7 @@ export default function AdminReferralTracking() {
     setCreateError('');
     setCreateResult(null);
     try {
-      const res = await fetch(`${API}/api/auth/create-referral-account`, {
+      const res = await apiFetch(`${API}/api/auth/create-referral-account`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(createForm),
@@ -55,7 +56,7 @@ export default function AdminReferralTracking() {
         referralLink: `${window.location.origin}/login?ref=${data.user.referralCode}`,
       });
       // Refresh list
-      fetch(`${API}/api/referral/admin/all`)
+      apiFetch(`${API}/api/referral/admin/all`)
         .then(r => r.json()).then(d => setUsers(Array.isArray(d) ? d : []));
     } catch (err) {
       setCreateError(err.message);

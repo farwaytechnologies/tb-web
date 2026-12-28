@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { Coins, CheckCircle, XCircle, Clock, X } from 'lucide-react';
 
@@ -24,7 +25,7 @@ export default function AdminManageSEWithdrawals() {
 
   const fetchAll = () => {
     setLoading(true);
-    fetch(`${API}/api/se-rewards/admin/all`)
+    apiFetch(`${API}/api/se-rewards/admin/all`)
       .then(r => r.json())
       .then(d => setRows(Array.isArray(d) ? d : []))
       .catch(() => setRows([]))
@@ -35,7 +36,7 @@ export default function AdminManageSEWithdrawals() {
 
   const handleResolve = async (status) => {
     try {
-      const res = await fetch(`${API}/api/se-rewards/admin/withdraw/${resolving.withdrawId}`, {
+      const res = await apiFetch(`${API}/api/se-rewards/admin/withdraw/${resolving.withdrawId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status, adminNote: note }),

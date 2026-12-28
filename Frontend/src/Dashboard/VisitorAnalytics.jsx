@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps';
@@ -116,9 +117,9 @@ export default function VisitorAnalytics() {
     if (isRefresh) setRefreshing(true); else setLoading(true);
     try {
       const [aRes, vRes, sRes] = await Promise.all([
-        fetch(`${API}/api/visitors/analytics`),
-        fetch(`${API}/api/visitors`),
-        fetch(`${API}/api/visitors/stats`),
+        apiFetch(`${API}/api/visitors/analytics`),
+        apiFetch(`${API}/api/visitors`),
+        apiFetch(`${API}/api/visitors/stats`),
       ]);
       const [a, v, s] = await Promise.all([aRes.json(), vRes.json(), sRes.json()]);
       // Guard: only set if response has expected shape

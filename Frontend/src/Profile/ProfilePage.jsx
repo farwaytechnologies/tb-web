@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -53,7 +54,7 @@ export default function ProfilePage({ requiredRole }) {
       showProfile: stored.showProfile !== false,
     });
     if (stored.role === 'tutor') {
-      fetch(`${API_URL}/api/auth/bank/${stored._id || stored.id}`)
+      apiFetch(`${API_URL}/api/auth/bank/${stored._id || stored.id}`)
         .then(r => r.ok ? r.json() : {})
         .then(d => setBank(b => ({ ...b, ...d })))
         .catch(() => {});
@@ -86,7 +87,7 @@ export default function ProfilePage({ requiredRole }) {
     setSaving(true);
     try {
       const uid = user._id || user.id;
-      const res = await fetch(`${API_URL}/api/auth/update/${uid}`, {
+      const res = await apiFetch(`${API_URL}/api/auth/update/${uid}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form)
@@ -112,7 +113,7 @@ export default function ProfilePage({ requiredRole }) {
     if (pwForm.newPassword.length < 6) { toast('err', 'Password must be at least 6 characters.'); return; }
     setSaving(true);
     try {
-      const res = await fetch(`${API_URL}/api/auth/change-password`, {
+      const res = await apiFetch(`${API_URL}/api/auth/change-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: user.email, currentPassword: pwForm.currentPassword, newPassword: pwForm.newPassword })
@@ -132,7 +133,7 @@ export default function ProfilePage({ requiredRole }) {
     setSaving(true);
     try {
       const uid = user._id || user.id;
-      const res = await fetch(`${API_URL}/api/auth/settings/${uid}`, {
+      const res = await apiFetch(`${API_URL}/api/auth/settings/${uid}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settings)
@@ -154,7 +155,7 @@ export default function ProfilePage({ requiredRole }) {
     setSaving(true);
     try {
       const uid = user._id || user.id;
-      const res = await fetch(`${API_URL}/api/auth/bank/${uid}`, {
+      const res = await apiFetch(`${API_URL}/api/auth/bank/${uid}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(bank),
@@ -407,7 +408,7 @@ export default function ProfilePage({ requiredRole }) {
                 <button className="pp-btn pp-btn--danger" onClick={() => {
                   if (window.confirm('Are you sure you want to delete your account? This cannot be undone.')) {
                     const uid = user._id || user.id;
-                    fetch(`${API_URL}/api/auth/delete/${uid}`, { method: 'DELETE' })
+                    apiFetch(`${API_URL}/api/auth/delete/${uid}`, { method: 'DELETE' })
                       .then(() => { localStorage.removeItem('user'); navigate('/login'); })
                       .catch(() => toast('err', 'Failed to delete account.'));
                   }

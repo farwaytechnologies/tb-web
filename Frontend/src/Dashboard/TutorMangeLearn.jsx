@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -31,7 +32,7 @@ export default function TutorManageLearn() {
   }, [navigate]);
 
   const fetchData = (tutorId) =>
-    fetch(`${API_URL}/api/learn`)
+    apiFetch(`${API_URL}/api/learn`)
       .then(r => r.json())
       .then(d => {
         const all = Array.isArray(d) ? d : [];
@@ -65,7 +66,7 @@ export default function TutorManageLearn() {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this learn content?')) return;
-    await fetch(`${API_URL}/api/learn/${id}`, { method: 'DELETE' });
+    await apiFetch(`${API_URL}/api/learn/${id}`, { method: 'DELETE' });
     setLearns(prev => prev.filter(l => l._id !== id));
   };
 
@@ -76,7 +77,7 @@ export default function TutorManageLearn() {
     const method = editId ? 'PUT' : 'POST';
     const url = editId ? `${API_URL}/api/learn/${editId}` : `${API_URL}/api/learn`;
     const payload = editId ? form : { ...form, createdBy: user?._id || user?.id };
-    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const res = await apiFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     setSaving(false);
     if (!res.ok) return alert('Save failed');
     setShowForm(false);

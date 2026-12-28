@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import React, { useEffect, useState } from 'react';
 import '../Styles/DashbordStyle/AdminViewContact.css';
 
@@ -12,7 +13,7 @@ function AdminViewContact() {
 
   const fetchMessages = async () => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/contact`);
+      const res = await apiFetch(`${import.meta.env.VITE_API_URL}/api/contact`);
       const data = await res.json();
 
       if (!res.ok) throw new Error(data.message || 'Failed to fetch messages.');
@@ -31,7 +32,7 @@ function AdminViewContact() {
     if (!confirmDelete) return;
 
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/contact/${id}`, {
+      const res = await apiFetch(`${import.meta.env.VITE_API_URL}/api/contact/${id}`, {
         method: 'DELETE',
       });
 

@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Coins, TrendingUp, Clock, CheckCircle, XCircle, Send, X } from 'lucide-react';
@@ -24,7 +25,7 @@ export default function SalesExecutiveRewards() {
 
   const fetchData = (uid) => {
     setLoading(true);
-    fetch(`${API}/api/se-rewards/${uid}`)
+    apiFetch(`${API}/api/se-rewards/${uid}`)
       .then(r => r.json())
       .then(d => setData(d))
       .catch(() => {})
@@ -44,7 +45,7 @@ export default function SalesExecutiveRewards() {
     setSubmitting(true);
     try {
       const uid = user._id || user.id;
-      const res = await fetch(`${API}/api/se-rewards/${uid}/withdraw`, {
+      const res = await apiFetch(`${API}/api/se-rewards/${uid}/withdraw`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, borgCoins: Number(form.borgCoins) }),

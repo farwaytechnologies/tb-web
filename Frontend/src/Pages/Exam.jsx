@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ClipboardList, Clock, CheckCircle, XCircle, ChevronRight } from 'lucide-react';
@@ -24,8 +25,8 @@ export default function Exam() {
     setUser(stored);
     const uid = stored._id || stored.id;
     Promise.all([
-      fetch(`${API_URL}/api/exams`).then(r => r.json()),
-      fetch(`${API_URL}/api/exams/results/${uid}`).then(r => r.json()),
+      apiFetch(`${API_URL}/api/exams`).then(r => r.json()),
+      apiFetch(`${API_URL}/api/exams/results/${uid}`).then(r => r.json()),
     ]).then(([e, r]) => {
       setExams(Array.isArray(e) ? e : []);
       setResults(Array.isArray(r) ? r : []);
@@ -36,7 +37,7 @@ export default function Exam() {
   const attemptedIds = new Set(results.map(r => r.examId?.toString()));
 
   const startExam = async (examId) => {
-    const res = await fetch(`${API_URL}/api/exams/${examId}`);
+    const res = await apiFetch(`${API_URL}/api/exams/${examId}`);
     const data = await res.json();
     setActive(data);
     setAnswers(new Array(data.questions.length).fill(null));
@@ -60,7 +61,7 @@ export default function Exam() {
     clearInterval(timerRef.current);
     setSubmitting(true);
     const uid = user._id || user.id;
-    const res = await fetch(`${API_URL}/api/exams/${active._id}/submit`, {
+    const res = await apiFetch(`${API_URL}/api/exams/${active._id}/submit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId: uid, userName: user.name, answers: answers.map(a => a ?? -1) }),
@@ -71,7 +72,7 @@ export default function Exam() {
     setResult(data);
     setActive(null);
     // refresh results
-    fetch(`${API_URL}/api/exams/results/${uid}`).then(r => r.json()).then(r => setResults(Array.isArray(r) ? r : []));
+    apiFetch(`${API_URL}/api/exams/results/${uid}`).then(r => r.json()).then(r => setResults(Array.isArray(r) ? r : []));
   };
 
   const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;

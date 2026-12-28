@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import React, { useEffect, useState } from 'react';
 import SEO from '../Components/SEO';
 import '../Styles/PagesStyle/Notifications.css';
@@ -16,7 +17,7 @@ export default function Notifications() {
 
   const fetchNotifications = async () => {
     try {
-      const res = await fetch(`${API}/api/notifications`);
+      const res = await apiFetch(`${API}/api/notifications`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Failed to fetch notifications.');
       setNotifications(data);
@@ -30,7 +31,7 @@ export default function Notifications() {
   const markAllRead = async () => {
     if (!userId) return;
     try {
-      await fetch(`${API}/api/notifications/mark-read`, {
+      await apiFetch(`${API}/api/notifications/mark-read`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId }),
@@ -48,7 +49,7 @@ export default function Notifications() {
   const markOneRead = async (id) => {
     if (!userId) return;
     try {
-      await fetch(`${API}/api/notifications/${id}/read`, {
+      await apiFetch(`${API}/api/notifications/${id}/read`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId }),

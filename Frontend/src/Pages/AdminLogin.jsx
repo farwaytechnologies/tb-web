@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import '../Styles/PagesStyle/AdminLogin.css';
 
 const API = import.meta.env.VITE_API_URL;
-const SECRET_CODE = 'ADMIN@TB2025';
 
 export default function AdminLogin() {
   const [isSignup, setIsSignup] = useState(false);
@@ -26,11 +25,6 @@ export default function AdminLogin() {
     e.preventDefault();
     setError('');
 
-    if (form.adminCode !== SECRET_CODE) {
-      setError('Invalid Admin Access Code.');
-      return;
-    }
-
     setLoading(true);
     const url = isSignup ? `${API}/api/auth/register` : `${API}/api/auth/login`;
     const payload = isSignup
@@ -41,7 +35,7 @@ export default function AdminLogin() {
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, adminCode: form.adminCode }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Something went wrong');

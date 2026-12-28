@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import React, { useEffect, useState } from 'react';
 import '../Styles/DashbordStyle/AdminManageInnovation.css';
 
@@ -21,7 +22,7 @@ export default function AdminManageInnovation() {
   // Fetch all innovations
   const fetchInnovations = async () => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/innovations`);
+      const res = await apiFetch(`${import.meta.env.VITE_API_URL}/api/innovations`);
       const data = await res.json();
       setInnovations(data);
     } catch (err) {
@@ -46,7 +47,7 @@ export default function AdminManageInnovation() {
         ? `${import.meta.env.VITE_API_URL}/api/innovations/${editId}`
         : `${import.meta.env.VITE_API_URL}/api/innovations`;
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -72,7 +73,7 @@ export default function AdminManageInnovation() {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this innovation?')) {
       try {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/innovations/${id}`, {
+        const res = await apiFetch(`${import.meta.env.VITE_API_URL}/api/innovations/${id}`, {
           method: 'DELETE',
         });
         if (res.ok) fetchInnovations();

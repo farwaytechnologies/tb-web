@@ -39,7 +39,7 @@ exports.getLanguageById = async (req, res) => {
 // UPDATE language
 exports.updateLanguage = async (req, res) => {
   try {
-    const updatedLanguage = await Learn.findByIdAndUpdate(req.params.id, req.body, {
+    const updatedLanguage = await Learn.findOneAndUpdate({ _id: req.params.id, ...req.contentScope }, { $set: req.body }, {
       new: true,
       runValidators: true
     });
@@ -54,7 +54,8 @@ exports.updateLanguage = async (req, res) => {
 // DELETE language
 exports.deleteLanguage = async (req, res) => {
   try {
-    await Learn.findByIdAndDelete(req.params.id);
+    const deleted = await Learn.findOneAndDelete({ _id: req.params.id, ...req.contentScope });
+    if (!deleted) return res.sendStatus(404);
     res.json({ message: 'Language deleted successfully' });
   } catch (err) {
     res.status(500).json({ message: 'Error deleting language' });

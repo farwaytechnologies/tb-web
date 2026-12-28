@@ -5,15 +5,27 @@ const User = require('../models/user');
 const StudentReward = require('../models/StudentReward');
 const TutorReward = require('../models/TutorReward');
 const { logFailedLogin } = require('../middleware/security');
+const { validAdminCode } = require('../middleware/access');
 
 function generateReferralCode() {
   return 'TB-' + crypto.randomBytes(4).toString('hex').toUpperCase();
+}
+
+// Don't let new or renamed tutors inherit legacy content by claiming its byline.
+async function reservedTutorName(name) {
+  if (typeof name !== 'string' || !name.trim() || name === 'Admin') return true;
+  const Course = require('../models/Course');
+  const Blog = require('../models/Blog');
+  return await User.exists({ name, role: 'tutor' }) ||
+    await Course.exists({ instructor: name }) || await Blog.exists({ author: name });
 }
 
 // REGISTER
 exports.register = async (req, res) => {
   try {
     const { name, email, password, role, referralCode } = req.body;
+    if (role === 'tutor' && await reservedTutorName(name))
+      return res.status(409).json({ message: 'Choose a different tutor name.' });
     const existingUser = await User.findOne({ email });
     if (existingUser)
       return res.status(400).json({ message: 'User already exists' });
@@ -94,9 +106,12 @@ exports.login = async (req, res) => {
       });
     }
 
+    if (user.role === 'admin' && !validAdminCode(req.body.adminCode))
+      return res.status(403).json({ message: 'Invalid admin access code.' });
+
     const token = jwt.sign(
       { id: user._id, email: user.email, role: user.role },
-      process.env.JWT_SECRET || 'default_secret',
+      process.env.JWT_SECRET,
       { expiresIn: '1h' }
     );
 
@@ -133,7 +148,9 @@ exports.login = async (req, res) => {
 // GET ALL USERS (Admin only)
 exports.getAllUsers = async (req, res) => {
   try {
-    const users = await User.find().select('-password');
+    const users = req.user.role === 'sales_executive'
+      ? await User.find({ referredBy: req.user._id }).select('name email role referredBy createdAt profilePic')
+      : await User.find().select('-password -resetPasswordToken -resetPasswordExpires -bankDetails');
     res.json(users);
   } catch (err) {
     res.status(500).json({ message: 'Error fetching users' });
@@ -148,6 +165,9 @@ exports.updateUser = async (req, res) => {
       name, title, gender, firstName, middleName, lastName,
       profilePic, phone, bio, website, linkedin, twitter
     } = req.body;
+    if (name !== undefined && req.user.role === 'tutor' && name !== req.user.name &&
+        await reservedTutorName(name))
+      return res.status(409).json({ message: 'Choose a different tutor name.' });
 
     const updated = await User.findByIdAndUpdate(
       id,
@@ -189,6 +209,7 @@ exports.updateUser = async (req, res) => {
 // CHANGE PASSWORD
 exports.changePassword = async (req, res) => {
   const { email, currentPassword, newPassword } = req.body;
+  if (email !== req.user.email) return res.sendStatus(403);
   try {
     const user = await User.findOne({ email });
     if (!user)
@@ -308,6 +329,8 @@ exports.unbanUser = async (req, res) => {
 exports.createReferralAccount = async (req, res) => {
   try {
     const { name, email, role = 'student' } = req.body;
+    if (role === 'tutor' && await reservedTutorName(name))
+      return res.status(409).json({ message: 'Choose a different tutor name.' });
     if (!name || !email) return res.status(400).json({ message: 'Name and email are required.' });
 
     const existing = await User.findOne({ email });
@@ -402,6 +425,8 @@ exports.forgotPassword = async (req, res) => {
 exports.resetPassword = async (req, res) => {
   try {
     const { token, password } = req.body;
+    if (typeof token !== 'string' || !/^[0-9a-f]{64}$/.test(token))
+      return res.status(400).json({ message: 'Reset link is invalid or has expired.' });
     const user = await User.findOne({
       resetPasswordToken: token,
       resetPasswordExpires: { $gt: new Date() },

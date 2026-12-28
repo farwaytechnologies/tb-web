@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Award, Download, X, Calendar, User, Copy, Check, ExternalLink, Share2 } from 'lucide-react';
@@ -19,7 +20,7 @@ export default function Certificates() {
     const user = JSON.parse(localStorage.getItem('user') || 'null');
     if (!user) { navigate('/login'); return; }
     const uid = user._id || user.id;
-    fetch(`${API_URL}/api/enrollments/certificates/${uid}`)
+    apiFetch(`${API_URL}/api/enrollments/certificates/${uid}`)
       .then(r => r.json())
       .then(data => { setCerts(Array.isArray(data) ? data : []); setLoading(false); })
       .catch(() => setLoading(false));

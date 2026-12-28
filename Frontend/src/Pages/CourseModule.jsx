@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { CheckCircle, Circle, BookOpen } from 'lucide-react';
@@ -23,14 +24,14 @@ function CourseModules() {
   const fetchProgress = useCallback(async () => {
     if (!userId) return;
     try {
-      const r = await fetch(`${API}/api/progress/${userId}/${id}`);
+      const r = await apiFetch(`${API}/api/progress/${userId}/${id}`);
       const d = await r.json();
       setProgress(d);
     } catch {}
   }, [userId, id]);
 
   useEffect(() => {
-    fetch(`${API}/api/courses/${id}`)
+    apiFetch(`${API}/api/courses/${id}`)
       .then(res => res.json())
       .then(data => {
         setCourse(data);
@@ -49,7 +50,7 @@ function CourseModules() {
   const getEnrollmentId = async () => {
     if (!userId) return null;
     try {
-      const r = await fetch(`${API}/api/enrollments/user/${userId}`);
+      const r = await apiFetch(`${API}/api/enrollments/user/${userId}`);
       const data = await r.json();
       const enr = data.find(e => e.courseId?._id === id || e.courseId === id);
       return enr?._id || null;
@@ -66,7 +67,7 @@ function CourseModules() {
 
     try {
       const endpoint = completed ? 'unmark' : 'mark';
-      await fetch(`${API}/api/progress/${endpoint}`, {
+      await apiFetch(`${API}/api/progress/${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId, courseId: id, enrollmentId, lessonKey: key, totalLessons }),

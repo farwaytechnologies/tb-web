@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
@@ -25,8 +26,8 @@ export default function SalesRepDashboard() {
     setUser(stored);
     const uid = stored._id || stored.id;
     Promise.all([
-      fetch(`${API}/api/auth/users`).then(r => r.json()),
-      fetch(`${API}/api/se-rewards/${uid}`).then(r => r.json()),
+      apiFetch(`${API}/api/auth/users`).then(r => r.json()),
+      apiFetch(`${API}/api/se-rewards/${uid}`).then(r => r.json()),
     ]).then(([users, rewardData]) => {
       const refs = users.filter(u => String(u.referredBy) === String(uid));
       setReferrals(refs);

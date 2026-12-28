@@ -51,6 +51,9 @@ exports.markLesson = async (req, res) => {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
+    if (typeof enrollmentId !== 'string' || typeof courseId !== 'string' ||
+        !await Enrollment.exists({ _id: enrollmentId, userId, courseId, status: 'Accepted' }))
+      return res.sendStatus(403);
     let progress = await LearningProgress.findOne({ userId, courseId });
     if (!progress) {
       progress = new LearningProgress({

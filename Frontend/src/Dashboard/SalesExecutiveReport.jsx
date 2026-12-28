@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -21,7 +22,7 @@ export default function SalesExecutiveReport() {
     const stored = JSON.parse(localStorage.getItem('user') || 'null');
     if (!stored || stored.role !== 'sales_executive') { navigate('/login'); return; }
     setUser(stored);
-    fetch(`${API}/api/se-report/${stored._id || stored.id}`)
+    apiFetch(`${API}/api/se-report/${stored._id || stored.id}`)
       .then(r => r.json())
       .then(d => setReport(d))
       .catch(() => {})

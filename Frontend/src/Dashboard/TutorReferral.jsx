@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Users, Copy, Check, Gift, TrendingUp, UserPlus, Share2, Star } from 'lucide-react';
@@ -15,7 +16,7 @@ export default function TutorReferral() {
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem('user') || 'null');
     if (!user || user.role !== 'tutor') { navigate('/login'); return; }
-    fetch(`${API}/api/referral/${user._id || user.id}`)
+    apiFetch(`${API}/api/referral/${user._id || user.id}`)
       .then(r => r.json()).then(setData).catch(() => {}).finally(() => setLoading(false));
   }, [navigate]);
 

@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 /**
  * CmsPage — generic wrapper used by all CMS editor pages.
  * Props:
@@ -23,7 +24,7 @@ export default function CmsPage({ title, fields, fetchUrl, saveUrl, saveMethod =
   const [msg, setMsg] = useState(null); // { type: 'ok'|'err', text }
 
   useEffect(() => {
-    fetch(`${API_URL}${fetchUrl}`)
+    apiFetch(`${API_URL}${fetchUrl}`)
       .then(r => r.json())
       .then(data => {
         setForm(transform ? transform(data) : (data || {}));
@@ -39,7 +40,7 @@ export default function CmsPage({ title, fields, fetchUrl, saveUrl, saveMethod =
     setSaving(true);
     setMsg(null);
     try {
-      const res = await fetch(`${API_URL}${saveUrl}`, {
+      const res = await apiFetch(`${API_URL}${saveUrl}`, {
         method: saveMethod,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form)

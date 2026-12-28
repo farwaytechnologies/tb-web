@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, Plus, Edit2, Trash2, Search, X, Save, Tag, Image, ChevronDown, ChevronUp, Eye } from 'lucide-react';
@@ -28,7 +29,7 @@ export default function TutorManageBlog() {
   }, [navigate]);
 
   const fetchBlogs = (name) =>
-    fetch(`${API_URL}/api/blogs`).then(r => r.json())
+    apiFetch(`${API_URL}/api/blogs`).then(r => r.json())
       .then(d => { setBlogs(Array.isArray(d) ? d.filter(b => b.author === name) : []); setLoading(false); })
       .catch(() => setLoading(false));
 
@@ -46,7 +47,7 @@ export default function TutorManageBlog() {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this blog?')) return;
-    await fetch(`${API_URL}/api/blogs/${id}`, { method: 'DELETE' });
+    await apiFetch(`${API_URL}/api/blogs/${id}`, { method: 'DELETE' });
     setBlogs(prev => prev.filter(b => b._id !== id));
   };
 
@@ -55,7 +56,7 @@ export default function TutorManageBlog() {
     setSaving(true);
     const method = editId ? 'PUT' : 'POST';
     const url = editId ? `${API_URL}/api/blogs/${editId}` : `${API_URL}/api/blogs`;
-    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, author: tutorName }) });
+    const res = await apiFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, author: tutorName }) });
     setSaving(false);
     if (!res.ok) return alert('Save failed');
     setShowForm(false);

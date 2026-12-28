@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -23,8 +24,8 @@ export default function AdminSEReportTracking() {
 
     // Load all SE users + their wallet data
     Promise.all([
-      fetch(`${API}/api/auth/users`).then(r => r.json()),
-      fetch(`${API}/api/se-rewards/admin/all`).then(r => r.json()),
+      apiFetch(`${API}/api/auth/users`).then(r => r.json()),
+      apiFetch(`${API}/api/se-rewards/admin/all`).then(r => r.json()),
     ]).then(([users, rewards]) => {
       const seUsers = users.filter(u => u.role === 'sales_executive');
       const rewardMap = Object.fromEntries(
@@ -61,7 +62,7 @@ export default function AdminSEReportTracking() {
     setReportLoading(true);
     setSelected({ se, report: null });
     try {
-      const res = await fetch(`${API}/api/se-report/${se._id}`);
+      const res = await apiFetch(`${API}/api/se-report/${se._id}`);
       const data = await res.json();
       setSelected({ se, report: data });
     } catch {

@@ -59,7 +59,7 @@ exports.getBlogById = async (req, res) => {
 // UPDATE Blog
 exports.updateBlog = async (req, res) => {
   try {
-    const blog = await Blog.findByIdAndUpdate(req.params.id, { $set: req.body }, {
+    const blog = await Blog.findOneAndUpdate({ _id: req.params.id, ...req.contentScope }, { $set: req.body }, {
       new: true,
       runValidators: true
     });
@@ -74,7 +74,8 @@ exports.updateBlog = async (req, res) => {
 // DELETE Blog
 exports.deleteBlog = async (req, res) => {
   try {
-    await Blog.findByIdAndDelete(req.params.id);
+    const deleted = await Blog.findOneAndDelete({ _id: req.params.id, ...req.contentScope });
+    if (!deleted) return res.sendStatus(404);
     res.json({ message: 'Blog deleted successfully' });
   } catch (err) {
     res.status(500).json({ message: 'Error deleting blog' });

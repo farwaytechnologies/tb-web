@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Book, Users, FileText, GraduationCap, CheckCircle, BookOpen, Trophy, Coins, ChevronRight, Copy, Gift } from 'lucide-react';
@@ -18,7 +19,7 @@ export default function TutorDashboard() {
     if (!stored || stored.role !== 'tutor') { navigate('/login'); return; }
     setTutor(stored);
     fetchStats(stored._id);
-    fetch(`${API}/api/referral/${stored._id}`).then(r => r.json()).then(setReferral).catch(() => {});
+    apiFetch(`${API}/api/referral/${stored._id}`).then(r => r.json()).then(setReferral).catch(() => {});
   }, [navigate]);
   const fetchStats = async (tutorId) => {
     try {
@@ -26,10 +27,10 @@ export default function TutorDashboard() {
       const tutorName = stored?.name || '';
 
       const [coursesRes, blogsRes, usersRes, enrollmentsRes] = await Promise.all([
-        fetch(`${API}/api/courses`),
-        fetch(`${API}/api/blogs`),
-        fetch(`${API}/api/auth/users`),
-        fetch(`${API}/api/enrollments`)
+        apiFetch(`${API}/api/courses`),
+        apiFetch(`${API}/api/blogs`),
+        apiFetch(`${API}/api/about/stats`),
+        apiFetch(`${API}/api/enrollments/tutor/${encodeURIComponent(tutorName)}`)
       ]);
       const [allCourses, allBlogs, users, enrollments] = await Promise.all([
         coursesRes.json(), blogsRes.json(), usersRes.json(), enrollmentsRes.json()
@@ -43,7 +44,7 @@ export default function TutorDashboard() {
       const tutorBlogs = allBlogs.filter(b => b.author === tutorName);
 
       // Normalize courseId — may be populated object or plain string
-      const enrolledCount = enrollments.filter(e => {
+      const enrolledCount = (Array.isArray(enrollments) ? enrollments : []).filter(e => {
         const cid = String(e.courseId?._id || e.courseId);
         return tutorCourseIds.has(cid);
       }).length;
@@ -52,8 +53,8 @@ export default function TutorDashboard() {
         courses: tutorCourses.length,
         blogs: tutorBlogs.length,
         students: enrolledCount,
-        registeredStudents: users.filter(u => u.role === 'student').length,
-        allEnrolledStudents: enrollments.length
+        registeredStudents: users.totalStudents,
+        allEnrolledStudents: users.totalEnrollments
       });
     } catch (err) {
       console.error('Failed to fetch tutor stats:', err);

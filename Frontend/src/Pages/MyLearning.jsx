@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, CheckCircle, Clock, Award, Play, TrendingUp } from 'lucide-react';
@@ -18,8 +19,8 @@ export default function MyLearning() {
     if (!user) { navigate('/login'); return; }
 
     Promise.all([
-      fetch(`${API}/api/progress/${userId}`).then(r => r.json()).catch(() => []),
-      fetch(`${API}/api/enrollments/user/${userId}`).then(r => r.json()).catch(() => []),
+      apiFetch(`${API}/api/progress/${userId}`).then(r => r.json()).catch(() => []),
+      apiFetch(`${API}/api/enrollments/user/${userId}`).then(r => r.json()).catch(() => []),
     ]).then(([prog, enr]) => {
       setProgressList(Array.isArray(prog) ? prog : []);
       setEnrollments(Array.isArray(enr) ? enr : []);
