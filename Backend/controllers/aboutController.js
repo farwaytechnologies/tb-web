@@ -6,8 +6,8 @@ const Enrollment = require('../models/Enrollment');
 exports.getAboutContent = async (req, res) => {
   try {
     const about = await AboutContent.findOne().sort({ updatedAt: -1 });
-    if (!about) return res.status(404).json({ message: 'No about content found' });
-    res.json(about);
+    // An unpublished About page uses the frontend's default copy.
+    res.json(about ?? {});
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

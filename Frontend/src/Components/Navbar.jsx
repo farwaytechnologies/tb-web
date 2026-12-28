@@ -53,19 +53,19 @@ export default function Navbar() {
 
   /* notifications */
   useEffect(() => {
-    apiFetch(`${API}/api/notifications`)
+    const uid = user?._id || user?.id;
+    setNotifCount(0);
+    if (!uid || !localStorage.getItem('token')) return;
+
+    const controller = new AbortController();
+    apiFetch(`${API}/api/notifications`, { signal: controller.signal })
       .then(r => r.ok ? r.json() : [])
       .then(d => {
-        if (!Array.isArray(d)) { setNotifCount(0); return; }
-        const uid = user?._id || user?.id;
-        if (uid) {
-          const unread = d.filter(n => !n.readBy?.includes(uid));
-          setNotifCount(unread.length);
-        } else {
-          setNotifCount(d.length);
-        }
+        if (!controller.signal.aborted && Array.isArray(d))
+          setNotifCount(d.filter(n => !n.readBy?.includes(uid)).length);
       })
-      .catch(() => setNotifCount(0));
+      .catch(() => { if (!controller.signal.aborted) setNotifCount(0); });
+    return () => controller.abort();
   }, [user]);
 
   /* click outside */

@@ -1,5 +1,6 @@
 import { apiFetch } from '../apiFetch';
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import SEO from '../Components/SEO';
 import '../Styles/PagesStyle/Notifications.css';
 
@@ -12,6 +13,7 @@ export default function Notifications() {
 
   const user = JSON.parse(localStorage.getItem('user') || '{}');
   const userId = user._id || user.id || null;
+  const signedIn = Boolean(userId && localStorage.getItem('token'));
 
   const isReadByMe = (n) => userId && n.readBy && n.readBy.includes(userId);
 
@@ -64,7 +66,9 @@ export default function Notifications() {
     }
   };
 
-  useEffect(() => { fetchNotifications(); }, []);
+  useEffect(() => {
+    if (signedIn) fetchNotifications();
+  }, [signedIn, userId]);
 
   const unreadCount = notifications.filter(n => !isReadByMe(n)).length;
 
@@ -84,7 +88,11 @@ export default function Notifications() {
       </div>
 
       <div className="notif-container">
-        {loading ? (
+        {!signedIn ? (
+          <div className="notif-state">
+            <p><Link to="/login">Sign in</Link> to view your notifications.</p>
+          </div>
+        ) : loading ? (
           <div className="notif-state">
             <div className="notif-spinner" />
             <p>Loading notifications...</p>
