@@ -1,0 +1,49 @@
+name: Oracle API staging
+on:
+  push:
+    branches: [infra/cloudflare-oracle]
+    paths: ['Backend/**', 'deployment/oracle/**', '.github/workflows/oracle-staging.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oracle-api-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/infra/cloudflare-oracle'
+    runs-on: ubuntu-24.04
+    environment: oracle-staging
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package only tracked Express runtime files
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' >/dev/null; then
+            echo 'Remove tracked environment files before deployment.'
+            exit 1
+          fi
+          git archive --format=tar HEAD:Backend Server.js package.json package-lock.json \
+            api controllers middleware models routes > "$RUNNER_TEMP/api.tar"
+      - name: Deliver to the staging-only SSH receiver
+        env:
+          HOST: ${{ vars.OCI_STAGING_HOST }}
+          KEY: ${{ secrets.OCI_STAGING_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.OCI_STAGING_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s\n' "$KEY" > "$keys/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$keys/hosts"
+          ssh -T -i "$keys/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/hosts" \
+            -o ConnectTimeout=15 -o ServerAliveInterval=15 \
+            "learn-deploy@$HOST" "$GITHUB_SHA" < "$RUNNER_TEMP/api.tar"

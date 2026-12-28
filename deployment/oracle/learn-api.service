@@ -1,0 +1,26 @@
+[Unit]
+Description=Techborg Learn staging Express API
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/srv/learn/uploads
+
+[Service]
+Type=simple
+User=learn-api
+Group=learn-api
+WorkingDirectory=/srv/learn/releases/current
+EnvironmentFile=/etc/learn/api.env
+Environment=NODE_ENV=production PORT=8000 HOME=/tmp
+ExecStartPre=/usr/bin/test -w /srv/learn/releases/current/uploads
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/learn/uploads
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

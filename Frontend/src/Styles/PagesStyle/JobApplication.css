@@ -1,0 +1,298 @@
+/* JobApplication.css */
+.jap-page {
+  min-height: 100vh;
+  background: var(--bg, #0a0a0f);
+  color: #e2e8f0;
+  padding: 2rem 1.5rem 4rem;
+}
+
+.jap-container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Back link */
+.jap-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #94a3b8;
+  font-size: 0.875rem;
+  text-decoration: none;
+  margin-bottom: 2rem;
+  transition: color 0.2s;
+}
+.jap-back:hover { color: #8b5cf6; }
+
+/* Layout */
+.jap-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* Sidebar */
+.jap-sidebar { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.jap-job-card {
+  background: var(--bg-card, #13131a);
+  border: 1px solid #1e1e2e;
+  border-radius: 16px;
+  padding: 1.75rem;
+}
+
+.jap-job-icon {
+  width: 52px; height: 52px;
+  background: rgba(139,92,246,0.12);
+  border: 1px solid rgba(139,92,246,0.25);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  color: #8b5cf6;
+  margin-bottom: 1rem;
+}
+
+.jap-job-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  margin: 0 0 0.75rem;
+  line-height: 1.3;
+}
+
+.jap-job-meta {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.jap-job-meta span {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  font-size: 0.78rem; color: #94a3b8;
+  background: #1e1e2e; border-radius: 6px; padding: 0.3rem 0.6rem;
+}
+
+.jap-job-desc {
+  font-size: 0.875rem;
+  color: #94a3b8;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Skeleton */
+.jap-skeleton-wrap { display: flex; flex-direction: column; gap: 0.75rem; }
+.jap-skeleton {
+  background: linear-gradient(90deg, #1e1e2e 25%, #2a2a3e 50%, #1e1e2e 75%);
+  background-size: 200% 100%;
+  animation: jap-shimmer 1.4s infinite;
+  border-radius: 6px;
+}
+.jap-sk-title { height: 20px; width: 80%; }
+.jap-sk-line  { height: 14px; width: 100%; }
+.jap-sk-line.short { width: 60%; }
+@keyframes jap-shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* Tips */
+.jap-tips {
+  background: var(--bg-card, #13131a);
+  border: 1px solid #1e1e2e;
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+.jap-tips h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #8b5cf6;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 1rem;
+}
+.jap-tips ul {
+  list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 0.6rem;
+}
+.jap-tips li {
+  font-size: 0.82rem; color: #94a3b8; padding-left: 1.1rem; position: relative;
+}
+.jap-tips li::before {
+  content: '→'; position: absolute; left: 0; color: #8b5cf6;
+}
+
+/* Form wrapper */
+.jap-form-wrap {
+  background: var(--bg-card, #13131a);
+  border: 1px solid #1e1e2e;
+  border-radius: 20px;
+  padding: 2.5rem;
+}
+
+.jap-form-header { margin-bottom: 2rem; }
+.jap-form-header h1 {
+  font-size: 1.6rem; font-weight: 700; color: #f1f5f9; margin: 0 0 0.4rem;
+}
+.jap-form-header p { font-size: 0.9rem; color: #64748b; margin: 0; }
+
+/* Form */
+.jap-form { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.jap-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.jap-field {
+  display: flex; flex-direction: column; gap: 0.5rem;
+}
+.jap-field.full { grid-column: 1 / -1; }
+
+.jap-field label {
+  display: flex; align-items: center; gap: 0.4rem;
+  font-size: 0.82rem; font-weight: 600; color: #94a3b8;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.jap-optional { font-weight: 400; color: #475569; text-transform: none; letter-spacing: 0; }
+.jap-req { color: #f87171; }
+
+.jap-field input,
+.jap-field select,
+.jap-field textarea {
+  background: #0d0d14;
+  border: 1px solid #1e1e2e;
+  border-radius: 10px;
+  color: #e2e8f0;
+  font-size: 0.95rem;
+  font-family: inherit;
+  padding: 0.75rem 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+}
+.jap-field input::placeholder,
+.jap-field textarea::placeholder { color: #334155; }
+.jap-field input:focus,
+.jap-field select:focus,
+.jap-field textarea:focus {
+  outline: none;
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
+}
+.jap-field select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 18px;
+  padding-right: 2.5rem;
+}
+.jap-field select option { background: var(--bg-card, #13131a); }
+.jap-field textarea { resize: vertical; min-height: 120px; }
+
+/* Dropzone */
+.jap-dropzone {
+  border: 2px dashed #1e1e2e;
+  border-radius: 12px;
+  padding: 2rem;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  text-align: center;
+}
+.jap-dropzone:hover, .jap-dropzone.drag {
+  border-color: #8b5cf6;
+  background: rgba(139,92,246,0.05);
+}
+.jap-dropzone.has-file { border-style: solid; border-color: #10b981; }
+
+.jap-drop-hint { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: #475569; }
+.jap-drop-hint svg { color: #334155; }
+.jap-drop-hint p { margin: 0; font-size: 0.9rem; color: #64748b; }
+.jap-drop-hint p span { color: #8b5cf6; font-weight: 600; }
+.jap-drop-hint small { font-size: 0.75rem; color: #334155; }
+
+.jap-file-chosen {
+  display: flex; align-items: center; gap: 0.75rem;
+  color: #10b981; font-size: 0.9rem; font-weight: 500;
+  justify-content: center;
+}
+.jap-file-chosen span { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jap-file-clear {
+  background: none; border: none; color: #64748b; cursor: pointer;
+  font-size: 1rem; padding: 0 0.25rem; line-height: 1;
+  transition: color 0.2s;
+}
+.jap-file-clear:hover { color: #f87171; }
+
+/* Error */
+.jap-error-msg {
+  background: rgba(248,113,113,0.08);
+  border: 1px solid rgba(248,113,113,0.25);
+  border-radius: 8px;
+  color: #f87171;
+  font-size: 0.875rem;
+  padding: 0.75rem 1rem;
+}
+
+/* Submit */
+.jap-submit {
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  color: #fff;
+  border: none; border-radius: 12px;
+  font-size: 1rem; font-weight: 600;
+  padding: 0.9rem 2rem;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(139,92,246,0.3);
+  margin-top: 0.5rem;
+}
+.jap-submit:hover:not(:disabled) {
+  opacity: 0.92; transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(139,92,246,0.45);
+}
+.jap-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.jap-spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: jap-spin 0.7s linear infinite;
+  display: inline-block;
+}
+@keyframes jap-spin { to { transform: rotate(360deg); } }
+
+/* Success screen */
+.jap-success-screen {
+  max-width: 480px;
+  margin: 8rem auto;
+  text-align: center;
+  background: var(--bg-card, #13131a);
+  border: 1px solid #1e1e2e;
+  border-radius: 20px;
+  padding: 3rem 2rem;
+}
+.jap-success-icon { color: #10b981; margin-bottom: 1.25rem; }
+.jap-success-screen h2 { font-size: 1.75rem; color: #f1f5f9; margin: 0 0 0.75rem; }
+.jap-success-screen p { color: #94a3b8; font-size: 0.95rem; line-height: 1.6; margin: 0 0 2rem; }
+.jap-success-screen strong { color: #e2e8f0; }
+.jap-success-actions { display: flex; justify-content: center; }
+
+.jap-btn-outline {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  border: 1px solid #1e1e2e; border-radius: 10px;
+  color: #94a3b8; font-size: 0.9rem; font-weight: 500;
+  padding: 0.65rem 1.25rem; text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+.jap-btn-outline:hover { border-color: #8b5cf6; color: #8b5cf6; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .jap-layout { grid-template-columns: 1fr; }
+  .jap-sidebar { flex-direction: row; flex-wrap: wrap; }
+  .jap-job-card, .jap-tips { flex: 1; min-width: 260px; }
+}
+@media (max-width: 600px) {
+  .jap-form-wrap { padding: 1.5rem; }
+  .jap-row { grid-template-columns: 1fr; }
+  .jap-sidebar { flex-direction: column; }
+}

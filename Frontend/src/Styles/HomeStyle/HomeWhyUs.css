@@ -1,0 +1,68 @@
+/* HomeWhyUs.css — dark theme */
+.hwu-section {
+  position: relative; z-index: 1;
+  padding: 6rem 1.5rem;
+  background: #0d0d14;
+  border-top: 1px solid #1e1e2e;
+  border-bottom: 1px solid #1e1e2e;
+}
+
+.hwu-container { max-width: 1100px; margin: 0 auto; }
+
+.hwu-header {
+  text-align: center; max-width: 620px; margin: 0 auto 3.5rem;
+}
+.hwu-badge {
+  display: inline-block; padding: 0.35rem 1rem; border-radius: 100px;
+  background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.2);
+  color: #a78bfa; font-size: 0.75rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 1rem;
+}
+.hwu-header h2 {
+  font-size: clamp(1.8rem, 4vw, 2.75rem); font-weight: 800;
+  color: #f1f5f9; margin: 0 0 0.75rem; letter-spacing: -0.02em;
+}
+.hwu-header p { font-size: 0.95rem; color: #64748b; line-height: 1.7; margin: 0; }
+
+.hwu-cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.5rem;
+}
+
+.hwu-card {
+  position: relative; background: #13131a; border: 1px solid #1e1e2e;
+  border-radius: 20px; padding: 2rem; overflow: hidden;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.hwu-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--cc, #8b5cf6);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+}
+
+.hwu-card-img-wrap {
+  width: 72px; height: 72px; margin-bottom: 1.5rem;
+  background: rgba(255,255,255,0.03); border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.3s;
+}
+.hwu-card:hover .hwu-card-img-wrap { transform: scale(1.08) rotate(3deg); }
+.hwu-card-img-wrap img { width: 52px; height: 52px; object-fit: contain; }
+
+.hwu-tag {
+  display: block; font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.6rem;
+}
+.hwu-card h3 { font-size: 1.1rem; font-weight: 700; color: #f1f5f9; margin: 0 0 0.6rem; }
+.hwu-card p  { font-size: 0.875rem; color: #64748b; line-height: 1.7; margin: 0; }
+
+/* Bottom accent bar */
+.hwu-card-bar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px; opacity: 0; transition: opacity 0.25s;
+}
+.hwu-card:hover .hwu-card-bar { opacity: 1; }
+
+@media (max-width: 768px) {
+  .hwu-section { padding: 4rem 1rem; }
+  .hwu-cards { grid-template-columns: 1fr; }
+}
