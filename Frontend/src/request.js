@@ -39,11 +39,11 @@ function wait(ms, signal) {
 }
 
 // Public requests stay anonymous. apiFetch supplies the session for private calls.
-export async function request(url, options = {}) {
+export async function request(url, options = {}, { retryDelays = delays, inlineStatus = false } = {}) {
   const read = (options.method || 'GET').toUpperCase() === 'GET';
-  if (pending++ === 0) dismissFailure();
+  if (!inlineStatus && pending++ === 0) dismissFailure();
   let visible = false;
-  const timer = setTimeout(() => {
+  const timer = !inlineStatus && setTimeout(() => {
     visible = true;
     slow++;
     notify();
@@ -59,17 +59,19 @@ export async function request(url, options = {}) {
       }
       // A failed response does not prove that a write was never processed.
       if (!read) throw new Error('Could not confirm your request. Check your connection and try again.');
-      if (attempt === delays.length) {
-        failed = true;
+      if (attempt === retryDelays.length) {
+        if (!inlineStatus) failed = true;
         throw new Error('Could not load data. Please try again.');
       }
       await response?.body?.cancel();
-      await wait(delays[attempt], options.signal);
+      await wait(retryDelays[attempt], options.signal);
     }
   } finally {
-    clearTimeout(timer);
-    if (visible) slow--;
-    pending--;
-    notify();
+    if (!inlineStatus) {
+      clearTimeout(timer);
+      if (visible) slow--;
+      pending--;
+      notify();
+    }
   }
 }

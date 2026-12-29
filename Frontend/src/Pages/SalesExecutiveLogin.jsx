@@ -1,4 +1,5 @@
 import { request } from '../request';
+import useLoginReadiness from '../Components/useLoginReadiness';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../Styles/PagesStyle/Login.css';
@@ -11,7 +12,7 @@ export default function SalesExecutiveLogin() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const { notice, begin, finish, loading, disabled } = useLoginReadiness();
   const [showForgot, setShowForgot] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotStatus, setForgotStatus] = useState('');
@@ -29,8 +30,8 @@ export default function SalesExecutiveLogin() {
 
   const handleSubmit = async e => {
     e.preventDefault();
+    if (!begin()) return;
     setError('');
-    setLoading(true);
     try {
       const res = await request(`${API}/api/auth/login`, {
         method: 'POST',
@@ -52,7 +53,7 @@ export default function SalesExecutiveLogin() {
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      finish();
     }
   };
 
@@ -142,10 +143,11 @@ export default function SalesExecutiveLogin() {
               Forgot password?
             </button>
           </div>
+          {notice}
           <button
             type="submit"
             className="lp-submit-btn"
-            disabled={loading}
+            disabled={disabled}
             style={{ background: `linear-gradient(135deg, ${ACCENT}, #0891b2)` }}
           >
             {loading ? <span className="lp-btn-spinner" /> : 'Sign In'}

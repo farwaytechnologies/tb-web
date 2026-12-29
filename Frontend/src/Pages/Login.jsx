@@ -1,4 +1,5 @@
 import { request } from '../request';
+import useLoginReadiness from '../Components/useLoginReadiness';
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import SEO from '../Components/SEO';
@@ -16,7 +17,7 @@ export default function Login({ role = 'student' }) {
   const [form, setForm] = useState({ name: '', email: '', password: '', referralCode: '' });
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const { notice, begin, finish, loading, disabled } = useLoginReadiness();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -63,8 +64,8 @@ export default function Login({ role = 'student' }) {
 
   const handleSubmit = async e => {
     e.preventDefault();
+    if (!begin()) return;
     setError('');
-    setLoading(true);
 
     const url = isSignup ? `${API}/api/auth/register` : `${API}/api/auth/login`;
     const payload = isSignup
@@ -99,7 +100,7 @@ export default function Login({ role = 'student' }) {
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      finish();
     }
   };
 
@@ -214,10 +215,11 @@ export default function Login({ role = 'student' }) {
             )}
           </div>
 
+          {notice}
           <button
             type="submit"
             className="lp-submit-btn"
-            disabled={loading}
+            disabled={disabled}
             style={{ background: gradient }}
           >
             {loading ? <span className="lp-btn-spinner" /> : (isSignup ? 'Create Account' : 'Sign In')}

@@ -1,4 +1,5 @@
 import { request } from '../request';
+import useLoginReadiness from '../Components/useLoginReadiness';
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import '../Styles/PagesStyle/AdminLogin.css';
@@ -11,7 +12,7 @@ export default function AdminLogin() {
   const [showPass, setShowPass] = useState(false);
   const [showCode, setShowCode] = useState(false);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const { notice, begin, finish, loading, disabled } = useLoginReadiness();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -24,9 +25,9 @@ export default function AdminLogin() {
 
   const handleSubmit = async e => {
     e.preventDefault();
+    if (!begin()) return;
     setError('');
 
-    setLoading(true);
     const url = isSignup ? `${API}/api/auth/register` : `${API}/api/auth/login`;
     const payload = isSignup
       ? { name: form.name, email: form.email, password: form.password, role: 'admin' }
@@ -55,7 +56,7 @@ export default function AdminLogin() {
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      finish();
     }
   };
 
@@ -150,7 +151,8 @@ export default function AdminLogin() {
             </div>
           </div>
 
-          <button type="submit" className="al-submit-btn" disabled={loading}>
+          {notice}
+          <button type="submit" className="al-submit-btn" disabled={disabled}>
             {loading ? <span className="al-spinner" /> : (isSignup ? 'Create Account' : 'Sign In')}
           </button>
         </form>

@@ -39,3 +39,15 @@ test('network failures stop after four retries and cancellations do not retry', 
   assert.equal(mock.mock.callCount(), 6);
   assert.equal(getConnectionState(), 'idle');
 });
+
+test('inline readiness can retry longer without raising a global error or replaying a write', async t => {
+  dismissFailure();
+  t.mock.method(globalThis, 'setTimeout', fn => queueMicrotask(fn));
+  const mock = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 502 }));
+  const policy = { inlineStatus: true, retryDelays: [2, 5, 10, 15, 12] };
+  await assert.rejects(request('/stats', {}, policy), /load data/);
+  assert.equal(mock.mock.callCount(), 6);
+  assert.equal(getConnectionState(), 'idle');
+  await assert.rejects(request('/login', { method: 'POST' }, policy), /confirm/);
+  assert.equal(mock.mock.callCount(), 7);
+});
